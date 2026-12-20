@@ -3,21 +3,22 @@ import { Link } from 'react-router-dom';
 import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
-    formatDate, formatDay, getCurrentTeams, getMargin, getOpponent, getResult, getTeamMatches, getWinRate, showValue,
+    formatDate, formatDay, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult, getTeamMatches, getWinRate,
+    showValue,
 } from '../../utils';
 import './Home.scss';
 
 const isDecided = (match) => match.matchWinner !== 'NA';
 
-function ResultSentence({ match }) {
-    if (!isDecided(match)) {
-        return `${match.team1} v ${match.team2}: no result`;
-    }
+function ResultLink({ match, teams }) {
+    const name = isDecided(match) ? match.matchWinner : match.team1;
+    const opponent = getOpponent(match, name);
     return (
-        <>
-            <strong>{match.matchWinner}</strong>
-            {` beat ${getOpponent(match, match.matchWinner)} ${getMargin(match)}`}
-        </>
+        <Link to={getMatchupPath(teams, name, opponent)} className="quiet-link">
+            {isDecided(match)
+                ? <><strong>{name}</strong>{` beat ${opponent} ${getMargin(match)}`}</>
+                : `${name} v ${opponent}: no result`}
+        </Link>
     );
 }
 
@@ -62,7 +63,7 @@ export default function Home({ data }) {
                     style={isDecided(latest) ? getTeamStyle(latest.matchWinner) : undefined}
                 >
                     <h2>{`Latest result, ${formatDate(latest.date)}`}</h2>
-                    <p className="headline"><ResultSentence match={latest} /></p>
+                    <p className="headline"><ResultLink match={latest} teams={teams} /></p>
                     <p>{`${latest.venue}, ${latest.city}. Player of the match: ${showValue(latest.playerOfMatch)}`}</p>
                 </section>
             </div>
@@ -84,7 +85,7 @@ export default function Home({ data }) {
                         {earlier.map((match) => (
                             <li key={match.id} className="earlier-result">
                                 <span className="muted">{formatDay(match.date)}</span>
-                                <span><ResultSentence match={match} /></span>
+                                <span><ResultLink match={match} teams={teams} /></span>
                             </li>
                         ))}
                     </ul>
