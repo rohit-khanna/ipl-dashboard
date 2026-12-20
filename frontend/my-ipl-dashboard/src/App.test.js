@@ -41,6 +41,7 @@ const FILES = {
 beforeEach(() => {
     window.location.hash = '#/';
     window.scrollTo = jest.fn();
+    Element.prototype.scrollIntoView = jest.fn();
     global.fetch = jest.fn(async (url) => ({
         ok: true,
         json: async () => FILES[url.match(/(\w+)\.json$/)[1]],
@@ -104,4 +105,12 @@ test('shows the champions and ranks teams by the chosen period', async () => {
     userEvent.click(screen.getByRole('button', { name: '2024' }));
     expect(window.location.hash).toBe('#/?ranking=season');
     expect(screen.getByText('1 wins in 2')).toBeInTheDocument();
+});
+
+test('highlights a match when its season block is selected', async () => {
+    window.location.hash = '#/team/1/matches?year=2024&result=N';
+    render(<App />);
+    userEvent.click(await screen.findByRole('button', { name: `14 Apr, ${MI}: Won by 20 runs` }));
+    expect(window.location.hash).toBe('#/team/1/matches?year=2024');
+    expect(document.querySelector('tr.selected')).toHaveTextContent('Won by 20 runs');
 });

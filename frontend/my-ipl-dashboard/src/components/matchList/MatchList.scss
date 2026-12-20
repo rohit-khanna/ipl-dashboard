@@ -26,10 +26,22 @@
     display: flex;
     gap: 6px;
 
-    span {
+    button {
+      cursor: pointer;
       flex: 1;
       height: 56px;
+      padding: 0;
+
+      &[aria-pressed="true"] {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
     }
+  }
+
+  tr.selected {
+    background: var(--hover);
+    box-shadow: inset 4px 0 var(--ink);
   }
 
   .controls {
@@ -61,9 +73,11 @@
 @media (max-width: 800px) {
   .match-list {
     .season-strip {
-      gap: 3px;
+      display: grid;
+      gap: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
 
-      span {
+      button {
         height: 36px;
       }
     }
@@ -76,8 +90,7 @@
         display: block;
       }
 
-      thead,
-      .player {
+      thead {
         display: none;
       }
 
@@ -88,7 +101,8 @@
         display: grid;
         grid-template-areas:
           "result opponent date"
-          "result margin city";
+          "result margin city"
+          "result player player";
         grid-template-columns: 28px 1fr auto;
         padding: 10px 0;
 
@@ -117,6 +131,15 @@
         padding-left: 64px;
       }
 
+      .player {
+        grid-area: player;
+        padding-left: 64px;
+
+        &::before {
+          content: "Player of the match: ";
+        }
+      }
+
       .date {
         grid-area: date;
         text-align: right;
@@ -129,7 +152,8 @@
 
       .margin,
       .date,
-      .city {
+      .city,
+      .player {
         color: var(--muted);
         font-size: 14px;
       }

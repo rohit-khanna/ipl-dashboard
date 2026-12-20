@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { getTeamStyle } from '../../teams';
 import { countResults, getSeasons, getYear, RESULT_LABELS } from '../../utils';
@@ -18,6 +18,12 @@ function Star() {
 export default function SeasonChart({ teamId, name, teamMatches, champions }) {
     const seasons = getSeasons(teamMatches);
     const titles = seasons.filter((year) => champions[year] === name);
+    const seasonsRef = useRef();
+
+    // On a phone the row scrolls, so show the latest season first.
+    useEffect(() => {
+        seasonsRef.current.scrollLeft = seasonsRef.current.scrollWidth;
+    }, [teamId]);
 
     return (
         <section className="season-chart team-blocks" style={getTeamStyle(name)}>
@@ -30,7 +36,7 @@ export default function SeasonChart({ teamId, name, teamMatches, champions }) {
                     {titles.length > 0 && <span><Star />Title</span>}
                 </span>
             </div>
-            <div className="seasons">
+            <div className="seasons" ref={seasonsRef}>
                 {seasons.map((year) => {
                     const counts = countResults(teamMatches.filter((match) => getYear(match) === year), name);
                     const isTitle = titles.includes(year);
