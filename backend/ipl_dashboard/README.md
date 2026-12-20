@@ -2,6 +2,9 @@
 
 ### Spring boot, Java
 
+> Unmaintained. Spring Boot 2.4.5 is out of support and has known vulnerable dependencies.
+> Use for local learning only. The live site uses the static JSON files instead.
+
 ----------------
 
 ## Controllers

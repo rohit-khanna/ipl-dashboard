@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "name": "Chennai Super Kings",
+    "totalMatches": 266,
+    "totalWins": 148
+  },
+  {
+    "id": 2,
+    "name": "Deccan Chargers",
+    "totalMatches": 75,
+    "totalWins": 29
+  },
+  {
+    "id": 3,
+    "name": "Delhi Capitals",
+    "totalMatches": 281,
+    "totalWins": 129
+  },
+  {
+    "id": 4,
+    "name": "Gujarat Lions",
+    "totalMatches": 30,
+    "totalWins": 13
+  },
+  {
+    "id": 5,
+    "name": "Gujarat Titans",
+    "totalMatches": 77,
+    "totalWins": 47
+  },
+  {
+    "id": 6,
+    "name": "Kochi Tuskers Kerala",
+    "totalMatches": 14,
+    "totalWins": 6
+  },
+  {
+    "id": 7,
+    "name": "Kolkata Knight Riders",
+    "totalMatches": 278,
+    "totalWins": 142
+  },
+  {
+    "id": 8,
+    "name": "Lucknow Super Giants",
+    "totalMatches": 72,
+    "totalWins": 34
+  },
+  {
+    "id": 9,
+    "name": "Mumbai Indians",
+    "totalMatches": 291,
+    "totalWins": 157
+  },
+  {
+    "id": 10,
+    "name": "Pune Warriors",
+    "totalMatches": 46,
+    "totalWins": 12
+  },
+  {
+    "id": 11,
+    "name": "Punjab Kings",
+    "totalMatches": 278,
+    "totalWins": 129
+  },
+  {
+    "id": 12,
+    "name": "Rajasthan Royals",
+    "totalMatches": 251,
+    "totalWins": 125
+  },
+  {
+    "id": 13,
+    "name": "Rising Pune Supergiant",
+    "totalMatches": 30,
+    "totalWins": 15
+  },
+  {
+    "id": 14,
+    "name": "Royal Challengers Bengaluru",
+    "totalMatches": 286,
+    "totalWins": 145
+  },
+  {
+    "id": 15,
+    "name": "Sunrisers Hyderabad",
+    "totalMatches": 211,
+    "totalWins": 103
+  }
+]

@@ -52,7 +52,7 @@ export default function TeamInfo() {
                     <SmallCard matchDetails={matches[4]} name={name} />
 
                     <Button variant="link">
-                        <Link to={`/team/${teamId}/matches?year=${2020}`}>{`More >>`}</Link>
+                        <Link to={`/team/${teamId}/matches`}>{`More >>`}</Link>
                     </Button>
 
                 </div>

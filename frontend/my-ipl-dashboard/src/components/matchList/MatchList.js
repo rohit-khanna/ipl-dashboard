@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { ListGroup, Table } from 'react-bootstrap'
 import { useParams, useLocation } from 'react-router'
-import { map, range } from 'lodash';
+import { map } from 'lodash';
 
 import './MatchList.scss'
 import { getJsonFromQueryString } from '../../utils';
-import { fetchMatchesForTeam, fetchTeamInfo } from '../../services';
+import { fetchMatchesForTeam, fetchMeta, fetchTeamInfo } from '../../services';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { parseISO } from 'date-fns/esm';
-
-const yearList = range(2020, 2007);
 
 export default function MatchList() {
     const { teamId } = useParams()
@@ -19,6 +17,7 @@ export default function MatchList() {
     const [data, setData] = useState([])
     const [teamInfo, setTeamInfo] = useState({ name: "" })
     const [searchedYear, setSearchedYear] = useState()
+    const [years, setYears] = useState([])
 
 
     useEffect(() => {
@@ -29,13 +28,18 @@ export default function MatchList() {
             }
         }
 
+        const loadMatches = async () => {
+            const meta = await fetchMeta()
+            setYears([...(meta.years || [])].reverse())
 
-
-        if (teamId) {
             const obj = getJsonFromQueryString(search || "");
-            const yearToSearch = obj.year || 2020;
+            const yearToSearch = obj.year || meta.defaultYear;
             fetchMatchList(teamId, yearToSearch)
             setSearchedYear(+yearToSearch)
+        }
+
+        if (teamId) {
+            loadMatches()
         }
 
     }, [search, teamId])
@@ -63,7 +67,7 @@ export default function MatchList() {
 
 
             <ListGroup horizontal >
-                {map(yearList, year => <ListGroup.Item
+                {map(years, year => <ListGroup.Item
                     key={year} title={year} active={year === searchedYear}>
                     <Link to={`/team/${teamId}/matches?year=${year}`}>
                         {year}
