@@ -49,11 +49,11 @@ and GitHub Pages hosts the React app. The Java backend stays as an option for lo
       Default year is now the latest year (2026), not 2020. "More >>" uses the default year.
 - [x] Check: data functions tested in Node with the real JSON: 15 teams; RCB 286 matches,
       145 wins; latest 5 matches; 2020 has 15 matches; unknown team returns {}.
-- [ ] Check in the browser: team page and match list (needs step 4, the app cannot run yet)
+- [x] Check in the browser: team page and match list
 
 ### 4. Build tools
-- [ ] Replace `node-sass` with `sass`
-- [ ] Upgrade `react-scripts` to 5 and update `yarn.lock`
+- [x] Replace `node-sass` with `sass`
+- [x] Upgrade `react-scripts` to 5 and update `yarn.lock`
 - [x] Remove the three unused unpkg.com script tags from `public/index.html`
 - [x] Upgrade lodash to 4.18.0 and axios to 1.x (lodash 4.18.1 and axios 1.22.0 installed;
       `resolutions` forces lodash for the copy used by react-bootstrap)
@@ -85,6 +85,14 @@ as unmaintained with known old dependencies, and it is not deployed. Spring Boot
 
 Step 4 will also upgrade lodash and axios, then rerun the audit to confirm the results.
 
+### 4a. Scoreboard redesign
+- [x] Rebuild the home, team and season match pages from the Scoreboard mockups
+- [x] Read JSON only. The app no longer uses the Java API or `REACT_APP_API_URL`
+- [x] Show the Cricsheet credit in the footer
+- [x] Check in the browser: all 15 teams at 1360, 800 and 390 px, links, filters, unknown team
+- [ ] Remove packages the app no longer uses: axios, bootstrap, react-bootstrap, lodash, redux, react-redux
+- [ ] Remove the old images in `src/resources/`
+
 ### 5. GitHub Pages
 - [ ] Use `HashRouter` and set the `homepage` path for the repo
 - [ ] Add `.github/workflows/deploy.yml` to build and publish on push to `static`
@@ -101,24 +109,18 @@ Step 4 will also upgrade lodash and axios, then rerun the audit to confirm the r
 Not done yet, or not verified:
 
 - [ ] `start.sh` (root): dev server compiles, but the page was not checked in a browser. Not committed.
-- [ ] Browser check of home, team page and match list. Only the data functions were tested (Node).
 - [ ] Java backend: not run (Java not installed). CSV format only checked.
-- [ ] Build warnings: unused `MatchDetail` import in `Content.js`; Bootstrap SVG warning from CSS minifier.
 - [ ] `App.test.js` is the default test and fails (it looks for "learn react"). Not run; ask before running tests.
 - [ ] 46 transitive npm advisories remain, all build tooling. Not checked one by one.
 - [ ] Java backend: Spring Boot 2.4.5 advisories accepted (option a). Keep the unmaintained note.
-- [ ] Cricsheet licence and attribution: check the terms and add the credit to the README.
+- [ ] Cricsheet licence is ODC-By 1.0 (see REFERENCES.md). Credit is in the app footer. Add it to the README.
 - [ ] Old CSV came from Kaggle (CC BY-NC-SA, non-commercial). The new data is from Cricsheet. Confirm this is fine for a public site.
-- [ ] No-result matches (9) show "NA" in the UI.
 - [ ] Step 5 (GitHub Pages): not started. Needs `HashRouter`, `homepage`, the workflow, GitHub settings, and a push (needs your go-ahead).
 - [ ] Step 6 (README): not started.
-- [ ] Nothing committed yet. Changes are on branch `static`.
 
 ## Later (not in scope)
 
 - Weekly automatic data refresh
-- Fix "NA won by NA NA" and "Lost" for matches with no result (check during step 2)
-- Show a clear message for an unknown team
 
 ## Progress log
 
@@ -134,3 +136,5 @@ Not done yet, or not verified:
 - 2026-12-20: Step 3 done. Services read JSON (or Java if REACT_APP_API_URL is set). Header,
   year list and default year come from meta.json. Data functions tested in Node. Browser check
   pending step 4. Not committed.
+- 2026-12-20: Static JSON work committed. Scoreboard redesign built and checked in the browser.
+  `yarn build` passes with no warnings.

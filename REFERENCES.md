@@ -22,7 +22,7 @@ Changes we make to the data in `scripts/build_data.py`:
 
 ## Team colors
 
-These colors are for the Scoreboard mockups. The React app does not use them yet.
+The app keeps these colors in `frontend/my-ipl-dashboard/src/teams.js`. The Scoreboard mockups use the same ones.
 
 Current teams: read from the team cards and background images on [iplt20.com/teams](https://www.iplt20.com/teams). "Main" and "accent" are our own labels. These are website colors, not published brand guidelines.
 
@@ -39,7 +39,7 @@ Current teams: read from the team cards and background images on [iplt20.com/tea
 | Royal Challengers Bengaluru | `#D6272E` | `#001F61` |
 | Sunrisers Hyderabad | `#F04E23` | `#FF7D19` |
 
-The mockups use `#DE0D5E` for Rajasthan Royals. It is a darker shade from the same image, and white text is easier to read on it.
+The app and mockups use `#DE0D5E` for Rajasthan Royals. It is a darker shade from the same image, and white text is easier to read on it.
 
 Former teams: no official source was found. These are logo colors from brandpalettes.com, a third-party site.
 
@@ -54,9 +54,8 @@ Former teams: no official source was found. These are logo colors from brandpale
 ## Design
 
 - Mockups: [IPL dashboard UX mockups](https://claude.ai/artifact/Swjwo8pysqH4NG3ZXneVQB) (private to the owner)
-- Fonts, from Google Fonts: [Lato](https://fonts.google.com/specimen/Lato) (app), [Archivo](https://fonts.google.com/specimen/Archivo) (Blue tables mockups), [Barlow](https://fonts.google.com/specimen/Barlow) and [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) (Scoreboard mockups)
-- Logos: [kreditings.com](https://kreditings.com/ipl-logo-png/), as listed in `README.md`. Usage rights were not checked.
-- Other images in `frontend/my-ipl-dashboard/src/resources/`: source not recorded.
+- Fonts, from Google Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) (Blue tables mockups), [Barlow](https://fonts.google.com/specimen/Barlow) and [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) (app and Scoreboard mockups)
+- Images in `frontend/my-ipl-dashboard/src/resources/`: no longer used by the app. The logos came from [kreditings.com](https://kreditings.com/ipl-logo-png/). Other sources were not recorded, and usage rights were not checked.
 
 ## Code and security
 

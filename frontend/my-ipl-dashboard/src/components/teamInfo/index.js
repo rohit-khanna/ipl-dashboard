@@ -1,1 +1,144 @@
-export { default } from './TeamInfo';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ResultMark, TeamBadge } from '../common';
+import SeasonChart from './SeasonChart';
+import TeamNav from './TeamNav';
+import { getTeamCode, getTeamStyle } from '../../teams';
+import {
+    countResults, formatDate, formatDay, getCurrentTeams, getMargin, getOpponent, getResult, getResultText,
+    getTeamMatches, getWinRate, showValue,
+} from '../../utils';
+import './TeamInfo.scss';
+
+const getHeadline = (match, name) => {
+    const opponent = getOpponent(match, name);
+    const result = getResult(match, name);
+    if (result === 'N') {
+        return `No result against ${opponent}`;
+    }
+    return `${result === 'W' ? 'Beat' : 'Lost to'} ${opponent} ${getMargin(match)}`;
+};
+
+function LatestMatch({ match, name }) {
+    const details = {
+        'Player of the match': showValue(match.playerOfMatch),
+        Venue: `${match.venue}, ${match.city}`,
+        Toss: `${getTeamCode(match.tossWinner)} won, chose to ${match.tossDecision}`,
+        Umpires: `${showValue(match.umpire1)}, ${showValue(match.umpire2)}`,
+    };
+
+    return (
+        <section className="latest-panel">
+            <p>{`Latest match, ${formatDate(match.date)}`}</p>
+            <h2>{getHeadline(match, name)}</h2>
+            <dl>
+                {Object.entries(details).map(([label, value]) => (
+                    <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
+function HeadToHead({ teamMatches, name, currentNames }) {
+    const records = [...currentNames]
+        .filter((opponent) => opponent !== name)
+        .map((opponent) => {
+            const played = getTeamMatches(teamMatches, opponent);
+            const { W, L } = countResults(played, name);
+            return { opponent, played: played.length, won: W, lost: L };
+        })
+        .filter(({ played }) => played > 0)
+        .sort((a, b) => b.won / b.played - a.won / a.played || a.opponent.localeCompare(b.opponent));
+
+    return (
+        <section>
+            <h2>Against current teams</h2>
+            <table className="data-table head-to-head">
+                <thead>
+                    <tr>
+                        <th scope="col">Opponent</th>
+                        <th scope="col">Won</th>
+                        <th scope="col">Lost</th>
+                        <th scope="col">Win %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {records.map(({ opponent, played, won, lost }) => (
+                        <tr key={opponent}>
+                            <th scope="row">
+                                <span className="team-cell"><TeamBadge name={opponent} /><span>{opponent}</span></span>
+                            </th>
+                            <td>{won}</td>
+                            <td>{lost}</td>
+                            <td className={won * 2 >= played ? '' : 'muted'}>{getWinRate(won, played)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <p className="note">Win % is wins out of all matches, including no results.</p>
+        </section>
+    );
+}
+
+export default function TeamInfo({ data, team }) {
+    const { teams, matches, meta } = data;
+    const { id, name, totalMatches, totalWins } = team;
+    const teamMatches = getTeamMatches(matches, name);
+    const currentNames = getCurrentTeams(matches, meta.defaultYear);
+    const { L, N } = countResults(teamMatches, name);
+    const [latest, ...earlier] = teamMatches.slice(-5).reverse();
+    const stats = { Won: totalWins, Lost: L, 'No result': N, 'Win %': getWinRate(totalWins, totalMatches) };
+
+    return (
+        <main className="container team-info">
+            <TeamNav teams={teams} currentNames={currentNames} selectedId={id} />
+
+            <section className="team-panel team-colors" style={getTeamStyle(name)}>
+                <h1>{name}</h1>
+                <dl className="stats">
+                    {Object.entries(stats).map(([label, value]) => (
+                        <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
+
+            <SeasonChart teamId={id} name={name} teamMatches={teamMatches} />
+
+            <div className="columns">
+                <div className="recent">
+                    <LatestMatch match={latest} name={name} />
+                    <section>
+                        <div className="section-heading">
+                            <h2>Before that</h2>
+                            <Link to={`/team/${id}/matches`} className="text-link">See all matches</Link>
+                        </div>
+                        <ul className="plain-list">
+                            {earlier.map((match) => (
+                                <li key={match.id} className="recent-match">
+                                    <ResultMark result={getResult(match, name)} />
+                                    <TeamBadge name={getOpponent(match, name)} />
+                                    <span>
+                                        <strong>{getOpponent(match, name)}</strong>
+                                        <span className="muted">{getResultText(match, name)}</span>
+                                    </span>
+                                    <span className="muted when">
+                                        <span>{formatDay(match.date)}</span>
+                                        <span>{match.city}</span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                </div>
+                <HeadToHead teamMatches={teamMatches} name={name} currentNames={currentNames} />
+            </div>
+        </main>
+    );
+}

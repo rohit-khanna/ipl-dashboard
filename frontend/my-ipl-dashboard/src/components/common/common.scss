@@ -1,0 +1,43 @@
+.team-colors {
+  background: var(--team-color);
+  border-color: var(--team-accent);
+  color: var(--team-text);
+}
+
+.team-badge {
+  align-items: center;
+  border-bottom-style: solid;
+  border-bottom-width: 4px;
+  display: inline-flex;
+  flex: none;
+  font: 600 17px/1 var(--display-font);
+  height: 30px;
+  justify-content: center;
+  width: 50px;
+}
+
+.result-W {
+  background: var(--chalk);
+  border: 1px solid var(--chalk);
+  color: var(--ink);
+}
+
+.result-L {
+  border: 1px solid var(--outline);
+  color: var(--chalk);
+}
+
+.result-N {
+  border: 1px dashed var(--outline);
+  color: var(--muted);
+}
+
+.result-mark {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  font: 700 17px/1 var(--display-font);
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}

@@ -1,0 +1,171 @@
+.home {
+  .intro {
+    display: grid;
+    gap: 32px 48px;
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .intro-text {
+    align-self: end;
+
+    h1 {
+      font-size: 92px;
+      line-height: 0.92;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 18px;
+      margin-top: 12px;
+      max-width: 400px;
+    }
+  }
+
+  .latest-panel {
+    h2 {
+      font: 600 16px/1.4 var(--body-font);
+    }
+
+    .headline {
+      font: 700 46px/1.02 var(--display-font);
+      margin: 14px 0;
+      text-wrap: balance;
+
+      strong {
+        font-weight: inherit;
+      }
+    }
+  }
+
+  .team-tiles {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+
+  .team-tile {
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 18px;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--panel-hover);
+    }
+
+    > span:not(.tile-name) {
+      margin: 0 18px;
+    }
+
+    .muted {
+      font-size: 14px;
+    }
+  }
+
+  .tile-name {
+    border-bottom-style: solid;
+    border-bottom-width: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    padding: 11px 18px;
+  }
+
+  .tile-rate {
+    align-items: baseline;
+    display: flex;
+    font-family: var(--display-font);
+    font-weight: 600;
+    justify-content: space-between;
+  }
+
+  .rate {
+    font-size: 64px;
+    line-height: 1;
+  }
+
+  .code {
+    color: var(--muted);
+    font-size: 24px;
+  }
+
+  .form {
+    display: flex;
+    gap: 4px;
+  }
+
+  .earlier-result {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 58px 1fr;
+    padding: 14px 0;
+  }
+
+  .former-team {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    min-height: 51px;
+    text-decoration: none;
+
+    .muted {
+      margin-left: auto;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .home .intro {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .home {
+    .intro-text h1 {
+      font-size: 64px;
+    }
+
+    .latest-panel .headline {
+      font-size: 34px;
+    }
+
+    .team-tiles {
+      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .team-tile > span:not(.tile-name) {
+      margin: 0 12px;
+    }
+
+    .tile-name {
+      align-items: center;
+      display: flex;
+      font-size: 14px;
+      line-height: 1.25;
+      min-height: 56px;
+      padding: 8px 12px;
+    }
+
+    .rate {
+      font-size: 46px;
+    }
+
+    .code {
+      font-size: 19px;
+    }
+
+    .form {
+      gap: 3px;
+
+      .result-mark {
+        font-size: 15px;
+        height: 24px;
+        width: 24px;
+      }
+    }
+  }
+}

@@ -1,82 +1,200 @@
-@import "~bootstrap/scss/bootstrap";
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap");
+
+:root {
+  --ink: #10211b;
+  --panel: #183027;
+  --panel-hover: #234237;
+  --line: #34503f;
+  --outline: #7e978a;
+  --muted: #a9bdb2;
+  --chalk: #f2f4ec;
+  --body-font: "Barlow", Arial, sans-serif;
+  --display-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
+  background: var(--ink);
+  color: var(--chalk);
+  font: 16px/1.4 var(--body-font);
+  font-variant-numeric: tabular-nums;
   margin: 0;
-  font-family: "Lato", "Arial";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  //background-image: url('./resources/blue.png');
-  background: linear-gradient(
-      rgba(255, 255, 255, 0.15),
-      rgba(255, 255, 255, 0.4)
-    ),
-    url("./resources/blue.png");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+h1,
+h2,
+p {
+  margin: 0;
 }
 
-a {
-  text-decoration: none;
-  color: white;
-  &:hover {
-    // text-decoration: none;
-    color: white;
-  }
-}
-
-.d-flex {
-  display: flex;
-}
-
-.flex-row {
-  flex-direction: row !important;
-}
-
-.flex-column {
-  flex-direction: column !important;
-}
-
-.justify-content-center {
-  justify-content: center !important;
-}
-
-.justify-content-space-between {
-  justify-content: space-between !important;
-}
-
-.justify-content-space-around {
-  justify-content: space-around !important;
-}
-
-.justify-content-space-evenly {
-  justify-content: space-evenly !important;
-}
-.align-items-center {
-  align-items: center;
-}
-.align-items-flex-end {
-  align-items: flex-end;
-}
-
-.flex-wrap {
-  flex-wrap: wrap;
-}
-h1 {
-  font-size: 2.75rem !important;
+h1,
+h2 {
+  font-family: var(--display-font);
 }
 
 h2 {
-  font-size: 2rem !important;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
-h3 {
-  font-size: 1.25rem !important;
+strong {
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 0 40px;
+}
+
+main.container {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  min-height: 70vh;
+  padding-bottom: 56px;
+  padding-top: 36px;
+}
+
+.muted,
+.note {
+  color: var(--muted);
+}
+
+.note {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.message {
+  font-size: 18px;
+}
+
+.text-link {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.section-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.columns {
+  align-items: start;
+  display: grid;
+  gap: 40px 48px;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+
+.plain-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.latest-panel {
+  background: var(--chalk);
+  color: var(--ink);
+  font-weight: 500;
+  padding: 26px 28px;
+}
+
+.team-panel {
+  border-bottom-style: solid;
+  border-bottom-width: 8px;
+  padding: 28px;
+
+  h1 {
+    font-size: clamp(46px, 11vw, 84px);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+}
+
+.data-table {
+  background: var(--panel);
+  border-collapse: collapse;
+  width: 100%;
+
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    height: 46px;
+    padding: 0 14px;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+}
+
+.head-to-head {
+  margin-top: 14px;
+}
+
+.team-cell {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  main.container {
+    gap: 32px;
+    padding-bottom: 40px;
+    padding-top: 20px;
+  }
+
+  .latest-panel {
+    padding: 20px 18px;
+  }
+
+  .team-panel {
+    margin: 0 -16px;
+    padding: 20px 16px;
+  }
 }
