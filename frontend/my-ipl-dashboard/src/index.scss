@@ -1,13 +1,17 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap");
 
 :root {
-  --ink: #141a26;
-  --page: #eef1f5;
-  --hover: #dde3ec;
-  --card: #fff;
-  --line: #d5dbe4;
-  --outline: #8a94a6;
-  --muted: #566075;
+  // Black and Gold: dark ground, cream text, gold for highlights only.
+  --ink: #f5f1e8;
+  --page: #0e0f12;
+  --hover: #23252b;
+  --card: #1a1c21;
+  --line: #2c2f36;
+  --outline: #6b707b;
+  --muted: #a8a296;
+  --gold: #d4af37;
+  --on-gold: #171717;
+  --radius: 10px;
   --body-font: "Barlow", Arial, sans-serif;
   --display-font: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
@@ -57,7 +61,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -117,7 +121,7 @@ a {
   button {
     background: var(--card);
     border: 1px solid var(--outline);
-    border-radius: 0;
+    border-radius: 8px;
     color: var(--ink);
     cursor: pointer;
     font: 600 16px/1 var(--body-font);
@@ -125,8 +129,9 @@ a {
     padding: 0 16px;
 
     &[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--card);
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--on-gold);
     }
   }
 }
@@ -145,10 +150,15 @@ a {
   vertical-align: 2px;
 }
 
+.stage-tag,
 .champion-tag {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--card);
+  border-radius: 4px;
+}
+
+.champion-tag {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
   margin: 0 0 0 8px;
 }
 
@@ -171,6 +181,7 @@ a {
 .plain-list {
   background: var(--card);
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   list-style: none;
   margin: 14px 0 0;
   padding: 4px 18px;
@@ -183,6 +194,7 @@ a {
 .latest-panel {
   background: var(--card);
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   font-weight: 500;
   padding: 26px 28px;
 }
@@ -206,7 +218,10 @@ a {
 .data-table {
   background: var(--card);
   border: 1px solid var(--line);
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-radius: var(--radius);
+  border-spacing: 0;
+  overflow: hidden;
   width: 100%;
 
   th,
@@ -222,6 +237,10 @@ a {
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
   }
 
   tbody th {

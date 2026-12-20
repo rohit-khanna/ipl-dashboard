@@ -225,9 +225,15 @@ function MedalCharts({ data, teams, seasons, view, board, player, onSelect }) {
 
             <section>
                 <div className="section-heading"><h2>Who wins it most often for the matches played?</h2></div>
-                <RateChart board={board} averageRate={headline.averageRate} selected={player} onSelect={onSelect} />
+                <RateChart
+                    board={board}
+                    averageRate={headline.averageRate}
+                    minMatches={headline.minMatches}
+                    selected={player}
+                    onSelect={onSelect}
+                />
                 <p className="note">
-                    {`Each dot is a player with at least one award. The dashed line is the average for everyone who played: 1 award in ${Math.round(1 / headline.averageRate)} matches.`}
+                    {`Each dot is a player with at least one award. Blue players have played at least ${headline.minMatches} matches and win more often than the average for everyone who played: 1 award in ${Math.round(1 / headline.averageRate)} matches. The thin lines show other rates.`}
                 </p>
             </section>
 
