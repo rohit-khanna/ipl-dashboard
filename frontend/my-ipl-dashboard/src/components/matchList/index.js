@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
-import { ResultMark, TeamBadge, usePageTitle } from '../common';
+import { PlayerLink, ResultMark, TeamBadge, usePageTitle } from '../common';
 import TeamNav from '../teamInfo/TeamNav';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
     countResults, formatDate, formatDay, getChampions, getCurrentTeams, getOpponent, getResult, getResultText, getSeasons, getStageLabel, getTeamMatches, getYear, RESULT_LABELS,
-    showValue,
 } from '../../utils';
 import './MatchList.scss';
 
@@ -174,7 +173,7 @@ export default function MatchList({ data, team }) {
                                     {getStageLabel(match) && <span className="stage-tag">{getStageLabel(match)}</span>}
                                 </td>
                                 <td className="city">{match.city}</td>
-                                <td className="player">{showValue(match.playerOfMatch)}</td>
+                                <td className="player"><PlayerLink name={match.playerOfMatch} /></td>
                             </tr>
                         ))}
                     </tbody>

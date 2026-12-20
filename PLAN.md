@@ -115,7 +115,7 @@ From the UX review of 2026-12-20. One commit for each phase.
 - [x] 4. Champions and ranking: champions on home, finals and playoffs labelled, title years marked,
       "All time / Last 5 seasons / 2026" switch (default: last 5 seasons)
 - [x] 5. Mobile: wider season bars, tappable season strip, player of the match and opponent names on phones
-- [ ] 6. Medal wall: selected player's awards under the wall, player search, filters in the URL, same player
+- [x] 6. Medal wall: selected player's awards under the wall, player search, filters in the URL, same player
       names on every page, links to and from matches, larger dots to tap, no details on hover only
 
 ## Open items

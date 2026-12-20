@@ -25,6 +25,7 @@
     }
 
     select,
+    input,
     button {
       background: var(--card);
       border: 1px solid var(--outline);
@@ -234,6 +235,14 @@
     &[aria-pressed="true"] {
       height: 18px;
       width: 18px;
+    }
+
+    // A larger area to tap than the dot itself.
+    &::before {
+      border-radius: 50%;
+      content: "";
+      inset: -6px;
+      position: absolute;
     }
 
     span {

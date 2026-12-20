@@ -196,6 +196,7 @@ def read_stages():
 
 def build_json(rows):
     stages = read_stages()
+    names = json.loads(NAMES_PATH.read_text(encoding="utf-8"))
     matches = []
     for r in rows:
         city, venue = clean_place(r["city"], r["venue"])
@@ -210,7 +211,7 @@ def build_json(rows):
             "city": city,
             "date": r["date"],
             "stage": stages.get((r["date"], frozenset((first, second))), "League"),
-            "playerOfMatch": r["player_of_match"],
+            "playerOfMatch": names.get(r["player_of_match"], r["player_of_match"]),
             "venue": venue,
             "team1": first,
             "team2": second,

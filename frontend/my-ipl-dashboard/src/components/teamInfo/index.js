@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ResultMark, TeamBadge, usePageTitle } from '../common';
+import { PlayerLink, ResultMark, TeamBadge, usePageTitle } from '../common';
 import SeasonChart from './SeasonChart';
 import TeamNav from './TeamNav';
 import { getTeamCode, getTeamStyle } from '../../teams';
@@ -22,7 +22,7 @@ const getHeadline = (match, name) => {
 
 function LatestMatch({ match, name, teams }) {
     const details = {
-        'Player of the match': showValue(match.playerOfMatch),
+        'Player of the match': <PlayerLink name={match.playerOfMatch} />,
         Venue: `${match.venue}, ${match.city}`,
         Toss: `${getTeamCode(match.tossWinner)} won, chose to ${match.tossDecision}`,
         Umpires: `${showValue(match.umpire1)}, ${showValue(match.umpire2)}`,

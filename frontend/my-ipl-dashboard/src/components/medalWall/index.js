@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useHistory, useLocation } from 'react-router-dom';
 import { fetchMedalData } from '../../services';
 import { usePageTitle } from '../common';
-import { formatDate } from '../../utils';
+import { formatDate, getMatchupPath } from '../../utils';
 import RateChart from './RateChart';
 import { getBoard, getHeadline, getPerAward, getSeasonCounts } from './stats';
 import './MedalWall.scss';
@@ -9,7 +10,7 @@ import './MedalWall.scss';
 // Kept between visits, so the Back button can restore the scroll position.
 let savedData = null;
 
-const ALL = { season: 0, team: '', top: 20 };
+const TOP = [10, 20, 40, 80];
 const PEAK_PLAYERS = 12;
 const STAGES = { League: 'League match', Playoff: 'Playoff', Final: 'Final' };
 const SHAPES = {
@@ -114,7 +115,7 @@ function Peaks({ board, awards, team, seasons, selected, onSelect }) {
     );
 }
 
-function AwardTable({ medals }) {
+function AwardTable({ medals, teams }) {
     return (
         <div className="table-scroll" tabIndex="0" role="region" aria-label="Awards">
             <table className="data-table">
@@ -131,7 +132,7 @@ function AwardTable({ medals }) {
                             <td>{formatDate(date)}</td>
                             <td><strong>{did}</strong></td>
                             <td>{team}</td>
-                            <td>{opponent}</td>
+                            <td><Link to={getMatchupPath(teams, team, opponent)} className="quiet-link">{opponent}</Link></td>
                             <td>{STAGES[stage]}</td>
                             <td>{result}</td>
                             <td>{venue}</td>
@@ -174,7 +175,7 @@ function Leaderboard({ board }) {
     );
 }
 
-function MedalCharts({ data, seasons, view, board, player, onSelect }) {
+function MedalCharts({ data, teams, seasons, view, board, player, onSelect }) {
     const headline = getHeadline(board, data, view);
     const current = board.find((row) => row.player === player) || board[0];
 
@@ -201,7 +202,12 @@ function MedalCharts({ data, seasons, view, board, player, onSelect }) {
                     </span>
                 </div>
                 <Wall board={board.slice(0, view.top)} selected={player} onSelect={onSelect} />
-                <p className="note">Medals run from the first award to the latest. Select a player to highlight them in every chart.</p>
+                <p className="note">Medals run from the first award to the latest. Select a player to see their awards below and highlight them in every chart.</p>
+            </section>
+
+            <section>
+                <div className="section-heading"><h2>{`Every award in this view: ${current.player}`}</h2></div>
+                <AwardTable medals={current.medals} teams={teams} />
             </section>
 
             <section>
@@ -225,22 +231,34 @@ function MedalCharts({ data, seasons, view, board, player, onSelect }) {
                 </p>
             </section>
 
-            <section>
-                <div className="section-heading"><h2>{`Every award in this view: ${current.player}`}</h2></div>
-                <AwardTable medals={current.medals} />
-            </section>
-
             <Leaderboard board={board} />
         </>
     );
 }
 
-export default function MedalWall() {
+export default function MedalWall({ teams }) {
     usePageTitle('Medal wall');
     const [data, setData] = useState(savedData);
     const [hasError, setHasError] = useState(false);
-    const [view, setView] = useState(ALL);
-    const [player, setPlayer] = useState('');
+    const history = useHistory();
+    const params = new URLSearchParams(useLocation().search);
+    const view = {
+        season: Number(params.get('season')) || 0,
+        team: params.get('team') || '',
+        top: TOP.includes(Number(params.get('top'))) ? Number(params.get('top')) : 20,
+    };
+    const player = params.get('player') || '';
+
+    // The view is kept in the address, so it can be shared and Back restores it.
+    const setView = (changes) => {
+        const next = new URLSearchParams({ ...view, player, ...changes });
+        [['season', '0'], ['team', ''], ['top', '20'], ['player', '']].forEach(([key, empty]) => {
+            if (next.get(key) === empty) {
+                next.delete(key);
+            }
+        });
+        history.replace(`/medals${next.toString() ? `?${next}` : ''}`);
+    };
 
     useEffect(() => {
         if (savedData) {
@@ -272,12 +290,14 @@ export default function MedalWall() {
     }
 
     const seasons = [...new Set(data.awards.map(({ season }) => season))];
-    const teams = [...new Set(data.awards.map(({ team }) => team))].sort();
+    const awardTeams = [...new Set(data.awards.map(({ team }) => team))].sort();
     const board = getBoard(data, view);
-    const selectPlayer = (name) => setPlayer(name === player ? '' : name);
-    const reset = () => {
-        setView(ALL);
-        setPlayer('');
+    const players = board.map((row) => row.player).sort();
+    const selectPlayer = (name) => setView({ player: name === player ? '' : name });
+    const findPlayer = ({ target }) => {
+        if (players.includes(target.value)) {
+            setView({ player: target.value });
+        }
     };
 
     return (
@@ -288,22 +308,29 @@ export default function MedalWall() {
             </div>
 
             <div className="controls">
-                <Select label="Season" value={view.season} onChange={(value) => setView({ ...view, season: Number(value) })}>
+                <Select label="Season" value={view.season} onChange={(season) => setView({ season })}>
                     <option value={0}>All seasons</option>
                     {[...seasons].reverse().map((season) => <option key={season} value={season}>{season}</option>)}
                 </Select>
-                <Select label="Team" value={view.team} onChange={(team) => setView({ ...view, team })}>
+                <Select label="Team" value={view.team} onChange={(team) => setView({ team })}>
                     <option value="">All teams</option>
-                    {teams.map((team) => <option key={team} value={team}>{team}</option>)}
+                    {awardTeams.map((team) => <option key={team} value={team}>{team}</option>)}
                 </Select>
-                <Select label="Players shown" value={view.top} onChange={(value) => setView({ ...view, top: Number(value) })}>
-                    {[10, 20, 40, 80].map((top) => <option key={top} value={top}>{`Top ${top}`}</option>)}
+                <Select label="Players shown" value={view.top} onChange={(top) => setView({ top })}>
+                    {TOP.map((top) => <option key={top} value={top}>{`Top ${top}`}</option>)}
                 </Select>
-                <button type="button" onClick={reset}>Reset</button>
+                <label>
+                    <span className="muted">Find a player</span>
+                    <input key={player} list="medal-players" defaultValue={player} onChange={findPlayer} />
+                    <datalist id="medal-players">
+                        {players.map((name) => <option key={name} value={name} />)}
+                    </datalist>
+                </label>
+                <button type="button" onClick={() => history.replace('/medals')}>Reset</button>
             </div>
 
             {board.length ? (
-                <MedalCharts data={data} seasons={seasons} view={view} board={board} player={player} onSelect={selectPlayer} />
+                <MedalCharts data={data} teams={teams} seasons={seasons} view={view} board={board} player={player} onSelect={selectPlayer} />
             ) : <p className="message">No awards for this team in this season.</p>}
         </main>
     );
