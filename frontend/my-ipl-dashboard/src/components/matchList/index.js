@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import TeamNav from '../teamInfo/TeamNav';
@@ -12,6 +12,7 @@ import './MatchList.scss';
 export default function MatchList({ data, team }) {
     const { id, name } = team;
     const history = useHistory();
+    const [selectedId, setSelectedId] = useState(null);
     const params = new URLSearchParams(useLocation().search);
 
     const allMatches = getTeamMatches(data.matches, name);
@@ -55,6 +56,15 @@ export default function MatchList({ data, team }) {
             : `/team/${id}/matches?year=${year}`);
     const changeFilter = (result) => history.replace(getPath(result === 'all' ? {} : { result }));
 
+    // Highlight the match in the table. Show all results first if the filter hides it.
+    const selectMatch = (matchId) => {
+        if (filter !== 'all' && !rows.some((match) => match.id === matchId)) {
+            changeFilter('all');
+        }
+        setSelectedId(matchId);
+        setTimeout(() => document.getElementById(`match-${matchId}`).scrollIntoView({ block: 'nearest' }));
+    };
+
     return (
         <main className="match-list">
             <div className="container">
@@ -88,16 +98,23 @@ export default function MatchList({ data, team }) {
             <div className="container page">
                 {!isAllSeasons && !opponent && (
                     <div>
-                        <div className="season-strip team-blocks" style={getTeamStyle(name)} aria-hidden="true">
-                            {seasonMatches.map((match) => (
-                                <span
-                                    key={match.id}
-                                    className={`result-${getResult(match, name)}`}
-                                    title={`${formatDay(match.date)}, ${getOpponent(match, name)}: ${getResultText(match, name)}`}
-                                />
-                            ))}
+                        <div className="season-strip team-blocks" style={getTeamStyle(name)}>
+                            {seasonMatches.map((match) => {
+                                const label = `${formatDay(match.date)}, ${getOpponent(match, name)}: ${getResultText(match, name)}`;
+                                return (
+                                    <button
+                                        key={match.id}
+                                        type="button"
+                                        className={`result-${getResult(match, name)}`}
+                                        aria-label={label}
+                                        aria-pressed={match.id === selectedId}
+                                        title={label}
+                                        onClick={() => selectMatch(match.id)}
+                                    />
+                                );
+                            })}
                         </div>
-                        <p className="note">The season in order, first match on the left. Filled blocks are wins.</p>
+                        <p className="note">The season in order, first match on the left. Filled blocks are wins. Select a block to find the match below.</p>
                     </div>
                 )}
 
@@ -143,7 +160,7 @@ export default function MatchList({ data, team }) {
                     </thead>
                     <tbody>
                         {rows.map((match) => (
-                            <tr key={match.id}>
+                            <tr key={match.id} id={`match-${match.id}`} className={match.id === selectedId ? 'selected' : ''}>
                                 <td className="date muted">{isAllSeasons ? formatDate(match.date) : formatDay(match.date)}</td>
                                 <td className="result"><ResultMark result={getResult(match, name)} /></td>
                                 <th scope="row" className="opponent">
