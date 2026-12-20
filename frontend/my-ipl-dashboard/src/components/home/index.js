@@ -50,13 +50,16 @@ export default function Home({ data }) {
     const [latest, ...earlier] = matches.slice(-5).reverse();
 
     return (
-        <main className="container home">
+        <main className="container page home">
             <div className="intro">
                 <div className="intro-text">
                     <h1>Pick a team</h1>
                     <p>See its record, recent results and every match it has played.</p>
                 </div>
-                <section className="latest-panel">
+                <section
+                    className={`latest-panel ${isDecided(latest) ? 'winner-panel team-colors' : ''}`}
+                    style={isDecided(latest) ? getTeamStyle(latest.matchWinner) : undefined}
+                >
                     <h2>{`Latest result, ${formatDate(latest.date)}`}</h2>
                     <p className="headline"><ResultSentence match={latest} /></p>
                     <p>{`${latest.venue}, ${latest.city}. Player of the match: ${showValue(latest.playerOfMatch)}`}</p>

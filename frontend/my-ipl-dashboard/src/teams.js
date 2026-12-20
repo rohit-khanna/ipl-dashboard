@@ -3,7 +3,7 @@ const DARK_TEXT = '#07100C';
 const LIGHT_TEXT = '#FFFFFF';
 
 const TEAMS = {
-    'Chennai Super Kings': { code: 'CSK', color: '#F9ED25', accent: '#0668B3', text: DARK_TEXT },
+    'Chennai Super Kings': { code: 'CSK', color: '#F9ED25', accent: '#0668B3', text: DARK_TEXT, edge: DARK_TEXT },
     'Deccan Chargers': { code: 'DCH', color: '#425170', accent: '#AE0B2C', text: LIGHT_TEXT },
     'Delhi Capitals': { code: 'DC', color: '#253E8A', accent: '#F04945', text: LIGHT_TEXT },
     'Gujarat Lions': { code: 'GL', color: '#A8480C', accent: '#A8480C', text: LIGHT_TEXT },
@@ -26,8 +26,8 @@ const getTeam = (name) =>
 
 export const getTeamCode = (name) => getTeam(name).code;
 
-// CSS variables used by the .team-colors class.
+// CSS variables for team colors. The edge outlines yellow blocks, which are hard to see on a light page.
 export const getTeamStyle = (name) => {
-    const { color, accent, text } = getTeam(name);
-    return { '--team-color': color, '--team-accent': accent, '--team-text': text };
+    const { color, accent, text, edge = color } = getTeam(name);
+    return { '--team-color': color, '--team-accent': accent, '--team-text': text, '--team-edge': edge };
 };

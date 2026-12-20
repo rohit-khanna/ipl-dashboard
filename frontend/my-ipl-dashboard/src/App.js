@@ -8,7 +8,7 @@ import TeamInfo from './components/teamInfo';
 import { fetchDashboardData } from './services';
 
 function Message({ children }) {
-    return <main className="container"><p className="message">{children}</p></main>;
+    return <main className="container page"><p className="message">{children}</p></main>;
 }
 
 function App() {

@@ -21,6 +21,11 @@
     }
   }
 
+  .winner-panel {
+    border: 0;
+    border-bottom: 8px solid var(--team-accent);
+  }
+
   .latest-panel {
     h2 {
       font: 600 16px/1.4 var(--body-font);
@@ -44,7 +49,8 @@
   }
 
   .team-tile {
-    background: var(--panel);
+    background: var(--card);
+    border: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -52,7 +58,7 @@
     text-decoration: none;
 
     &:hover {
-      background: var(--panel-hover);
+      box-shadow: 0 0 0 2px var(--ink);
     }
 
     > span:not(.tile-name) {
@@ -69,7 +75,7 @@
     border-bottom-width: 5px;
     font-size: 15px;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin: -1px -1px 4px;
     padding: 11px 18px;
   }
 

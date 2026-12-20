@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getTeamStyle } from '../../teams';
 import { countResults, getSeasons, getYear, RESULT_LABELS } from '../../utils';
 
 const getTitle = (seasons) => {
@@ -12,7 +13,7 @@ export default function SeasonChart({ teamId, name, teamMatches }) {
     const seasons = getSeasons(teamMatches);
 
     return (
-        <section className="season-chart">
+        <section className="season-chart team-blocks" style={getTeamStyle(name)}>
             <div className="section-heading">
                 <h2>{getTitle(seasons)}</h2>
                 <span className="chart-key muted">

@@ -1,13 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap");
 
 :root {
-  --ink: #10211b;
-  --panel: #183027;
-  --panel-hover: #234237;
-  --line: #34503f;
-  --outline: #7e978a;
-  --muted: #a9bdb2;
-  --chalk: #f2f4ec;
+  --ink: #141a26;
+  --page: #eef1f5;
+  --hover: #dde3ec;
+  --card: #fff;
+  --line: #d5dbe4;
+  --outline: #8a94a6;
+  --muted: #566075;
   --body-font: "Barlow", Arial, sans-serif;
   --display-font: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
@@ -19,8 +19,8 @@
 }
 
 body {
-  background: var(--ink);
-  color: var(--chalk);
+  background: var(--page);
+  color: var(--ink);
   font: 16px/1.4 var(--body-font);
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -52,7 +52,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--chalk);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -62,7 +62,7 @@ a {
   padding: 0 40px;
 }
 
-main.container {
+.page {
   display: flex;
   flex-direction: column;
   gap: 44px;
@@ -109,36 +109,43 @@ main.container {
 }
 
 .plain-list {
+  background: var(--card);
+  border: 1px solid var(--line);
   list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
+  margin: 14px 0 0;
+  padding: 4px 18px;
 
-  li {
-    border-bottom: 1px solid var(--line);
+  li + li {
+    border-top: 1px solid var(--line);
   }
 }
 
 .latest-panel {
-  background: var(--chalk);
-  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
   font-weight: 500;
   padding: 26px 28px;
 }
 
-.team-panel {
+.team-band {
   border-bottom-style: solid;
-  border-bottom-width: 8px;
-  padding: 28px;
+  border-bottom-width: 10px;
+
+  .container {
+    padding-bottom: 30px;
+    padding-top: 36px;
+  }
 
   h1 {
-    font-size: clamp(46px, 11vw, 84px);
+    font-size: clamp(46px, 11vw, 92px);
     line-height: 0.95;
     text-wrap: balance;
   }
 }
 
 .data-table {
-  background: var(--panel);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-collapse: collapse;
   width: 100%;
 
@@ -183,7 +190,7 @@ main.container {
     padding: 0 16px;
   }
 
-  main.container {
+  .page {
     gap: 32px;
     padding-bottom: 40px;
     padding-top: 20px;
@@ -193,8 +200,8 @@ main.container {
     padding: 20px 18px;
   }
 
-  .team-panel {
-    margin: 0 -16px;
-    padding: 20px 16px;
+  .team-band .container {
+    padding-bottom: 20px;
+    padding-top: 20px;
   }
 }

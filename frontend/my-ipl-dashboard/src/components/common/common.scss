@@ -6,8 +6,8 @@
 
 .team-badge {
   align-items: center;
-  border-bottom-style: solid;
-  border-bottom-width: 4px;
+  border: 1px solid rgba(20, 26, 38, 0.22);
+  border-bottom: 4px solid var(--team-accent);
   display: inline-flex;
   flex: none;
   font: 600 17px/1 var(--display-font);
@@ -17,19 +17,27 @@
 }
 
 .result-W {
-  background: var(--chalk);
-  border: 1px solid var(--chalk);
-  color: var(--ink);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--card);
 }
 
 .result-L {
+  background: var(--card);
   border: 1px solid var(--outline);
-  color: var(--chalk);
+  color: var(--ink);
 }
 
 .result-N {
+  background: var(--card);
   border: 1px dashed var(--outline);
   color: var(--muted);
+}
+
+// Season chart and season strip: wins use the team color.
+.team-blocks .result-W {
+  background: var(--team-color);
+  border-color: var(--team-edge);
 }
 
 .result-mark {
