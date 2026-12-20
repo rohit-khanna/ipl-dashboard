@@ -33,6 +33,9 @@ RENAMED_TEAMS = {
     "Rising Pune Supergiants": "Rising Pune Supergiant",
 }
 
+# Cricsheet lists some grounds under two cities. Use the one at the end of the venue name.
+VENUE_CITIES = ("Bengaluru", "New Chandigarh", "Navi Mumbai")
+
 BOWLER_WICKETS = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
 
 
@@ -178,9 +181,24 @@ def write_json(name, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def clean_place(city, venue):
+    for name in VENUE_CITIES:
+        if venue.endswith(", " + name):
+            return name, venue[: -len(name) - 2]
+    return ("Bengaluru" if city == "Bangalore" else city), venue
+
+
+def read_stages():
+    # Every final and playoff has an award, so awards.json gives the stage of each match.
+    awards = json.loads((OUT_DIR / "awards.json").read_text(encoding="utf-8"))
+    return {(a["date"], frozenset((a["team"], a["opponent"]))): a["stage"] for a in awards}
+
+
 def build_json(rows):
+    stages = read_stages()
     matches = []
     for r in rows:
+        city, venue = clean_place(r["city"], r["venue"])
         # Same rule as MatchDataProcessor.java: team1 batted first.
         other = r["team2"] if r["toss_winner"] == r["team1"] else r["team1"]
         if r["toss_decision"] == "bat":
@@ -189,10 +207,11 @@ def build_json(rows):
             first, second = other, r["toss_winner"]
         matches.append({
             "id": int(r["id"]),
-            "city": r["city"],
+            "city": city,
             "date": r["date"],
+            "stage": stages.get((r["date"], frozenset((first, second))), "League"),
             "playerOfMatch": r["player_of_match"],
-            "venue": r["venue"],
+            "venue": venue,
             "team1": first,
             "team2": second,
             "tossWinner": r["toss_winner"],
