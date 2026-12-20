@@ -1,0 +1,81 @@
+import React from 'react';
+import { getPerAward } from './stats';
+
+const LABEL_COUNT = 24;
+
+const getStep = (max) => [1, 2, 5, 10, 20, 50, 100].find((step) => max / step <= 6) || 200;
+
+const getTicks = (max) => {
+    const step = getStep(max);
+    return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+};
+
+// Label the players furthest above the average. Skip a label that would cover another label or dot.
+// Positions are percentages, and the text size is estimated for a wide screen.
+const getLabels = (points, selected) => {
+    const taken = [];
+    const sides = {};
+    [...points]
+        .sort((a, b) => (b.player === selected) - (a.player === selected) || b.score - a.score)
+        .slice(0, LABEL_COUNT)
+        .forEach((point) => {
+            const width = 0.8 + point.player.length * 0.65;
+            const isFree = ({ left, right }) => left >= 0 && right <= 100
+                && !taken.some((other) => left < other.right && right > other.left && Math.abs(point.y - other.y) < 4.5)
+                && !points.some((other) =>
+                    other !== point && other.x > left && other.x < right && Math.abs(point.y - other.y) < 3);
+            const box = [
+                { side: 'right', left: point.x + 0.6, right: point.x + 0.6 + width },
+                { side: 'left', left: point.x - 0.6 - width, right: point.x - 0.6 },
+            ].find(isFree);
+            if (box) {
+                taken.push({ ...box, y: point.y });
+                sides[point.player] = box.side;
+            }
+        });
+    return sides;
+};
+
+export default function RateChart({ board, averageRate, selected, onSelect }) {
+    const maxMatches = Math.max(...board.map(({ matches }) => matches)) * 1.04;
+    const maxAwards = Math.max(...board.map(({ awards }) => awards)) * 1.08;
+    const points = board.map((row) => ({
+        ...row,
+        x: row.matches * 100 / maxMatches,
+        y: row.awards * 100 / maxAwards,
+        score: row.awards - row.matches * averageRate,
+    }));
+    const labels = getLabels(points, selected);
+
+    return (
+        <div className="rate-chart">
+            <span className="muted">Awards</span>
+            <div className="plot">
+                {getTicks(maxAwards).map((tick) => (
+                    <span key={tick} className="y-tick" style={{ bottom: `${tick * 100 / maxAwards}%` }}>{tick}</span>
+                ))}
+                {getTicks(maxMatches).map((tick) => (
+                    <span key={tick} className="x-tick" style={{ left: `${tick * 100 / maxMatches}%` }}>{tick}</span>
+                ))}
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="100" x2="100" y2={100 - maxMatches * averageRate * 100 / maxAwards} />
+                </svg>
+                {points.map(({ player, awards, matches, x, y }) => (
+                    <button
+                        key={player}
+                        type="button"
+                        className="dot"
+                        style={{ left: `${x}%`, bottom: `${y}%` }}
+                        aria-pressed={player === selected}
+                        aria-label={`${player}: ${awards} awards in ${matches} matches`}
+                        title={`${player}: ${awards} in ${matches} matches, 1 in ${getPerAward({ matches, awards })}`}
+                        onClick={() => onSelect(player)}
+                    >
+                        {labels[player] && <span className={labels[player]}>{player}</span>}
+                    </button>
+                ))}
+            </div>
+            <span className="muted x-label">Matches played</span>
+        </div>
+    );
+}

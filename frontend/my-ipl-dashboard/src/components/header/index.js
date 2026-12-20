@@ -12,6 +12,7 @@ export default function Header({ data }) {
         <header className="site-header">
             <div className="container">
                 <Link to="/" className="site-name">IPL Dashboard</Link>
+                <Link to="/medals" className="text-link">Medal wall</Link>
                 {data && (
                     <span className="data-range">
                         {`${data.matches.length.toLocaleString('en')} matches, ${data.meta.years[0]} to ${formatDate(data.meta.latestDate)}`}
