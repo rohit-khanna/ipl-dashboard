@@ -11,11 +11,13 @@ import io
 import json
 import urllib.request
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "backend/ipl_dashboard/src/main/resources/match_data.csv"
 OUT_DIR = ROOT / "frontend/my-ipl-dashboard/public/data"
+NAMES_PATH = ROOT / "scripts/player_names.json"
 CRICSHEET_URL = "https://cricsheet.org/downloads/ipl_json.zip"
 
 # Same order as FIELD_ARRAY in BatchConfig.java. The CSV has no header row.
@@ -30,6 +32,8 @@ RENAMED_TEAMS = {
     "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
     "Rising Pune Supergiants": "Rising Pune Supergiant",
 }
+
+BOWLER_WICKETS = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
 
 
 def team_name(name):
@@ -76,6 +80,68 @@ def match_to_row(match_id, info):
     }
 
 
+def get_performance(innings, player):
+    """Return the batting and bowling figures of a player, for example "57 off 35 and 1/21"."""
+    runs = balls = wickets = conceded = 0
+    bowled = False
+    for inning in innings:
+        if inning.get("super_over"):
+            continue
+        for over in inning.get("overs", []):
+            for ball in over["deliveries"]:
+                extras = ball.get("extras", {})
+                if ball["batter"] == player:
+                    runs += ball["runs"]["batter"]
+                    balls += "wides" not in extras
+                if ball["bowler"] == player:
+                    bowled = True
+                    conceded += ball["runs"]["total"] - sum(
+                        extras.get(k, 0) for k in ("byes", "legbyes", "penalty"))
+                    wickets += sum(w["kind"] in BOWLER_WICKETS for w in ball.get("wickets", []))
+    parts = []
+    if balls:
+        parts.append(f"{runs} off {balls}")
+    if bowled:
+        parts.append(f"{wickets}/{conceded}")
+    return " and ".join(parts)
+
+
+def get_award(game, names):
+    info = game["info"]
+    player = info["player_of_match"][0]
+    outcome = info["outcome"]
+    team = next(t for t, players in info["players"].items() if player in players)
+    opponent = next(t for t in info["teams"] if t != team)
+    result = "Won" if team in (outcome.get("winner"), outcome.get("eliminator")) else "Lost"
+    stage = info["event"].get("stage")
+    return {
+        "player": names.get(player, player),
+        "season": int(info["dates"][0][:4]),
+        "date": info["dates"][0],
+        "stage": "League" if not stage else "Final" if stage == "Final" else "Playoff",
+        "team": team_name(team),
+        "opponent": team_name(opponent),
+        "venue": info["venue"].split(",")[0],
+        "did": get_performance(game["innings"], player),
+        "result": f"{result} super over" if "eliminator" in outcome else result,
+    }
+
+
+def build_medals(games):
+    names = json.loads(NAMES_PATH.read_text(encoding="utf-8"))
+    awards = [get_award(g, names) for g in games if g["info"].get("player_of_match")]
+    counts = Counter(
+        (names.get(player, player), int(g["info"]["dates"][0][:4]), team_name(team))
+        for g in games for team, players in g["info"]["players"].items() for player in players)
+    appearances = [
+        {"player": player, "season": season, "team": team, "matches": matches}
+        for (player, season, team), matches in sorted(counts.items())
+    ]
+    write_json("awards.json", awards)
+    write_json("appearances.json", appearances)
+    print(f"Wrote {len(awards)} awards to {OUT_DIR}")
+
+
 def fill_missing_cities(rows):
     # Use the city of another match at the same venue.
     city_by_venue = {r["venue"]: r["city"] for r in rows if r["city"] != "NA"}
@@ -88,13 +154,11 @@ def fill_missing_cities(rows):
 def fetch_cricsheet():
     with urllib.request.urlopen(CRICSHEET_URL, timeout=120) as response:
         archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    rows = []
-    for name in archive.namelist():
-        if name.endswith(".json"):
-            info = json.loads(archive.read(name))["info"]
-            rows.append(match_to_row(name[: -len(".json")], info))
-    rows.sort(key=lambda r: (r["date"], int(r["id"])))
-    return fill_missing_cities(rows)
+    games = {name[: -len(".json")]: json.loads(archive.read(name))
+             for name in archive.namelist() if name.endswith(".json")}
+    ids = sorted(games, key=lambda i: (games[i]["info"]["dates"][0], int(i)))
+    rows = [match_to_row(i, games[i]["info"]) for i in ids]
+    return fill_missing_cities(rows), [games[i] for i in ids]
 
 
 def read_csv():
@@ -107,6 +171,11 @@ def write_csv(rows):
         writer = csv.writer(f, lineterminator="\n")
         for r in rows:
             writer.writerow([r[c] for c in COLUMNS])
+
+
+def write_json(name, data):
+    with open(OUT_DIR / name, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 def build_json(rows):
@@ -156,8 +225,7 @@ def build_json(rows):
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, data in (("teams.json", teams), ("matches.json", matches), ("meta.json", meta)):
-        with open(OUT_DIR / name, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+        write_json(name, data)
     print(f"Wrote {len(teams)} teams and {len(matches)} matches to {OUT_DIR}")
 
 
@@ -168,8 +236,9 @@ def main():
     args = parser.parse_args()
 
     if args.fetch:
-        rows = fetch_cricsheet()
+        rows, games = fetch_cricsheet()
         write_csv(rows)
+        build_medals(games)
         print(f"Wrote {len(rows)} matches to {CSV_PATH}")
     else:
         rows = read_csv()

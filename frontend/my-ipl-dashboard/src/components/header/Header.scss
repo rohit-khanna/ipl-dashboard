@@ -10,6 +10,10 @@
     padding-top: 12px;
   }
 
+  .text-link {
+    margin-left: 28px;
+  }
+
   .site-name {
     align-items: center;
     display: inline-flex;
@@ -21,6 +25,7 @@
   .data-range {
     color: var(--muted);
     font-size: 15px;
+    margin-left: auto;
   }
 }
 

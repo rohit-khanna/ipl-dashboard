@@ -4,6 +4,7 @@ import Footer from './components/footer';
 import Header from './components/header';
 import Home from './components/home';
 import MatchList from './components/matchList';
+import MedalWall from './components/medalWall';
 import TeamInfo from './components/teamInfo';
 import { fetchDashboardData } from './services';
 
@@ -33,6 +34,7 @@ function App() {
         <Switch>
             <Route path="/team/:teamId" exact render={renderTeamPage(TeamInfo)} />
             <Route path="/team/:teamId/matches" exact render={renderTeamPage(MatchList)} />
+            <Route path="/medals" exact><MedalWall /></Route>
             <Route path="*"><Home data={data} /></Route>
         </Switch>
     );

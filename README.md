@@ -27,6 +27,9 @@ uv run scripts/build_data.py --fetch
 This downloads the latest matches from Cricsheet and rebuilds the JSON files in
 `frontend/my-ipl-dashboard/public/data/`. Please commit the changed files.
 
+The medal wall (`/#/medals`) uses `awards.json` and `appearances.json`, which are only rebuilt with `--fetch`.
+Full player names come from `scripts/player_names.json`. Please add new players there if needed.
+
 ## Deploy
 
 Every push to `static` builds the app and updates the live site
