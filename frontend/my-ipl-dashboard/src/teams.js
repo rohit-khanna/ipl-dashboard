@@ -7,7 +7,7 @@ const TEAMS = {
     'Deccan Chargers': { code: 'DCH', color: '#425170', accent: '#AE0B2C', text: LIGHT_TEXT },
     'Delhi Capitals': { code: 'DC', color: '#253E8A', accent: '#F04945', text: LIGHT_TEXT },
     'Gujarat Lions': { code: 'GL', color: '#A8480C', accent: '#A8480C', text: LIGHT_TEXT },
-    'Gujarat Titans': { code: 'GT', color: '#0B1D34', accent: '#BD9E5E', text: LIGHT_TEXT },
+    'Gujarat Titans': { code: 'GT', color: '#0B1D34', accent: '#BD9E5E', text: LIGHT_TEXT, stripe: '#BD9E5E' },
     'Kochi Tuskers Kerala': { code: 'KTK', color: '#7F3F98', accent: '#03B3DC', text: LIGHT_TEXT },
     'Kolkata Knight Riders': { code: 'KKR', color: '#602F92', accent: '#F2C028', text: LIGHT_TEXT },
     'Lucknow Super Giants': { code: 'LSG', color: '#AA003B', accent: '#F1A348', text: LIGHT_TEXT },
@@ -26,8 +26,9 @@ const getTeam = (name) =>
 
 export const getTeamCode = (name) => getTeam(name).code;
 
-// CSS variables for team colors. The edge outlines yellow blocks, which are hard to see on a light page.
+// CSS variables for team colors. On the dark page a team color is a thin stripe,
+// so a team whose color is almost black uses a lighter stripe.
 export const getTeamStyle = (name) => {
-    const { color, accent, text, edge = color } = getTeam(name);
-    return { '--team-color': color, '--team-accent': accent, '--team-text': text, '--team-edge': edge };
+    const { color, accent, text, edge = color, stripe = color } = getTeam(name);
+    return { '--team-color': stripe, '--team-accent': accent, '--team-text': text, '--team-edge': edge };
 };

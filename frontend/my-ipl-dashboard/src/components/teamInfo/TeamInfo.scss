@@ -9,7 +9,8 @@
     align-items: center;
     background: var(--card);
     border: 1px solid var(--line);
-    border-bottom: 6px solid var(--team-color);
+    border-bottom: 4px solid var(--team-color);
+    border-radius: 8px;
     display: inline-flex;
     flex: 1 0 56px;
     font: 600 20px/1 var(--display-font);
@@ -30,9 +31,10 @@
     }
 
     &[aria-current] {
-      background: var(--team-color);
-      border-bottom-color: var(--team-accent);
-      color: var(--team-text);
+      background: var(--gold);
+      border-color: var(--gold);
+      border-bottom-color: var(--team-color);
+      color: var(--on-gold);
     }
   }
 }
@@ -53,6 +55,7 @@
     }
 
     dd {
+      color: var(--gold);
       font: 600 76px/1.05 var(--display-font);
       margin: 0;
     }
@@ -119,9 +122,8 @@
   }
 
   .title-star {
-    fill: var(--team-color);
+    fill: var(--gold);
     height: 20px;
-    stroke: var(--team-edge);
     width: 20px;
   }
 

@@ -1,13 +1,16 @@
+// Team colors are accents only: a dark surface with a team color edge.
 .team-colors {
-  background: var(--team-color);
-  border-color: var(--team-accent);
-  color: var(--team-text);
+  background: var(--card);
+  border-color: var(--team-color);
+  color: var(--ink);
 }
 
 .team-badge {
   align-items: center;
-  border: 1px solid rgba(20, 26, 38, 0.22);
-  border-bottom: 4px solid var(--team-accent);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-bottom: 4px solid var(--team-color);
+  border-radius: 6px;
   display: inline-flex;
   flex: none;
   font: 600 17px/1 var(--display-font);
@@ -17,9 +20,9 @@
 }
 
 .result-W {
-  background: var(--ink);
-  border: 1px solid var(--ink);
-  color: var(--card);
+  background: var(--gold);
+  border: 1px solid var(--gold);
+  color: var(--on-gold);
 }
 
 .result-L {
@@ -34,10 +37,9 @@
   color: var(--muted);
 }
 
-// Season chart and season strip: wins use the team color.
-.team-blocks .result-W {
-  background: var(--team-color);
-  border-color: var(--team-edge);
+// Season chart and season strip: wins are gold, like everywhere else.
+.team-blocks [class*="result-"] {
+  border-radius: 3px;
 }
 
 .result-mark {
@@ -45,6 +47,7 @@
   display: inline-flex;
   flex: none;
   font: 700 17px/1 var(--display-font);
+  border-radius: 6px;
   height: 28px;
   justify-content: center;
   width: 28px;
