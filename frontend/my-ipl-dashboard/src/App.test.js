@@ -127,3 +127,20 @@ test('opens a player of the match on the medal wall', async () => {
     fireEvent.change(screen.getByLabelText('Find a player'), { target: { value: 'Asha Player' } });
     expect(screen.getByRole('heading', { name: 'Every award in this view: Asha Player' })).toBeInTheDocument();
 });
+
+test('finds a player by a lowercase or partial name', async () => {
+    window.location.hash = '#/medals';
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'The IPL medal wall' })).toBeInTheDocument();
+    const search = (value) => fireEvent.change(screen.getByLabelText('Find a player'), { target: { value } });
+
+    search('bina');
+    expect(screen.getByRole('heading', { name: 'Every award in this view: Bina Player' })).toBeInTheDocument();
+
+    // Both players match, so the selection stays as it was.
+    search('player');
+    expect(screen.getByRole('heading', { name: 'Every award in this view: Bina Player' })).toBeInTheDocument();
+
+    search('asha player');
+    expect(screen.getByRole('heading', { name: 'Every award in this view: Asha Player' })).toBeInTheDocument();
+});

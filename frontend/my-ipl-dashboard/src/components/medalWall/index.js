@@ -321,8 +321,12 @@ export default function MedalWall({ teams }) {
     const players = board.map((row) => row.player).sort();
     const selectPlayer = (name) => setView({ player: name === player ? '' : name });
     const findPlayer = ({ target }) => {
-        if (players.includes(target.value)) {
-            setView({ player: target.value });
+        // A full name wins; otherwise a partial name works when only one player has it.
+        const text = target.value.trim().toLowerCase();
+        const partial = players.filter((name) => name.toLowerCase().includes(text));
+        const match = players.find((name) => name.toLowerCase() === text) || (partial.length === 1 && partial[0]);
+        if (text && match) {
+            setView({ player: match });
         }
     };
 
