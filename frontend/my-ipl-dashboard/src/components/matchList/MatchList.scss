@@ -6,6 +6,16 @@
     margin-bottom: 6px;
   }
 
+  .band-note {
+    font: 600 24px/1.2 var(--display-font);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .margin .stage-tag {
+    margin: 0 0 0 8px;
+  }
+
   .season-links {
     display: flex;
     gap: 24px;
@@ -35,37 +45,16 @@
       gap: 4px;
     }
 
-    select,
-    button {
+    select {
+      background: var(--card);
       border: 1px solid var(--outline);
       border-radius: 0;
       color: var(--ink);
       font: 600 16px/1 var(--body-font);
       min-height: 44px;
-    }
-
-    select {
-      background: var(--card);
       min-width: 140px;
       padding: 0 12px;
     }
-
-    button {
-      background: var(--card);
-      cursor: pointer;
-      padding: 0 16px;
-
-      &[aria-pressed="true"] {
-        background: var(--ink);
-        color: var(--card);
-      }
-    }
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 }
 

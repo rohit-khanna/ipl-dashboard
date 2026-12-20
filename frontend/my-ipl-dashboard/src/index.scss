@@ -109,6 +109,49 @@ a {
   }
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    background: var(--card);
+    border: 1px solid var(--outline);
+    border-radius: 0;
+    color: var(--ink);
+    cursor: pointer;
+    font: 600 16px/1 var(--body-font);
+    min-height: 44px;
+    padding: 0 16px;
+
+    &[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--card);
+    }
+  }
+}
+
+// "Final" and "Playoff" next to a result.
+.stage-tag,
+.champion-tag {
+  border: 1px solid currentColor;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  margin-right: 8px;
+  padding: 3px 5px;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.champion-tag {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+  margin: 0 0 0 8px;
+}
+
 .section-heading {
   align-items: center;
   display: flex;

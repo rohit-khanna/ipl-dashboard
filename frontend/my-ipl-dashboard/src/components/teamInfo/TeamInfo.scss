@@ -106,11 +106,22 @@
       font: 600 24px/1.2 var(--display-font);
     }
 
+    .title-star {
+      margin-bottom: 3px;
+    }
+
     .year {
       color: var(--muted);
       font-size: 14px;
       line-height: 1.2;
     }
+  }
+
+  .title-star {
+    fill: var(--team-color);
+    height: 20px;
+    stroke: var(--team-edge);
+    width: 20px;
   }
 
   .recent {

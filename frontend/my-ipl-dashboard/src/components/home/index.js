@@ -1,10 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useHistory, useLocation } from 'react-router-dom';
 import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
-    formatDate, formatDay, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult, getTeamMatches, getWinRate,
-    showValue,
+    countResults, formatDate, formatDay, getChampions, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult, getStageLabel, getTeamMatches,
+    getWinRate, getYear, showValue,
 } from '../../utils';
 import './Home.scss';
 
@@ -18,13 +18,25 @@ function ResultLink({ match, teams }) {
             {isDecided(match)
                 ? <><strong>{name}</strong>{` beat ${opponent} ${getMargin(match)}`}</>
                 : `${name} v ${opponent}: no result`}
+            {match.stage === 'Final' && isDecided(match) && ` to win the ${getYear(match)} title`}
         </Link>
     );
 }
 
-function TeamTile({ team, matches }) {
-    const { id, name, totalMatches, totalWins } = team;
-    const form = getTeamMatches(matches, name).slice(-5);
+// Ranking periods. "recent" is the last five seasons.
+const getRanges = (latestYear) => ({
+    recent: { label: 'Last 5 seasons', from: latestYear - 4 },
+    all: { label: 'All time', from: 0 },
+    season: { label: String(latestYear), from: latestYear },
+});
+
+function TeamTile({ team, matches, from, isChampion }) {
+    const { id, name } = team;
+    const teamMatches = getTeamMatches(matches, name);
+    const form = teamMatches.slice(-5);
+    const played = teamMatches.filter((match) => getYear(match) >= from);
+    const totalMatches = played.length;
+    const totalWins = countResults(played, name).W;
 
     return (
         <Link to={`/team/${id}`} className="team-tile">
@@ -33,7 +45,10 @@ function TeamTile({ team, matches }) {
                 <span className="rate">{`${getWinRate(totalWins, totalMatches)}%`}</span>
                 <span className="code">{getTeamCode(name)}</span>
             </span>
-            <span className="muted">{`${totalWins} wins in ${totalMatches}`}</span>
+            <span className="muted">
+                {`${totalWins} wins in ${totalMatches}`}
+                {isChampion && <strong className="champion-tag">Champions</strong>}
+            </span>
             <span className="form">
                 {form.map((match) => <ResultMark key={match.id} result={getResult(match, name)} />)}
             </span>
@@ -43,11 +58,22 @@ function TeamTile({ team, matches }) {
 
 export default function Home({ data }) {
     usePageTitle();
+    const history = useHistory();
     const { teams, matches, meta } = data;
+    const ranges = getRanges(meta.defaultYear);
+    const requested = new URLSearchParams(useLocation().search).get('ranking');
+    const ranking = ranges[requested] ? requested : 'recent';
+    const { from } = ranges[ranking];
+
     const currentNames = getCurrentTeams(matches, meta.defaultYear);
+    const getRate = ({ name }) => {
+        const played = getTeamMatches(matches, name).filter((match) => getYear(match) >= from);
+        return played.length ? countResults(played, name).W / played.length : 0;
+    };
     const currentTeams = teams
         .filter(({ name }) => currentNames.has(name))
-        .sort((a, b) => b.totalWins / b.totalMatches - a.totalWins / a.totalMatches);
+        .sort((a, b) => getRate(b) - getRate(a));
+    const champion = getChampions(matches)[meta.defaultYear];
     const formerTeams = teams.filter(({ name }) => !currentNames.has(name));
     const [latest, ...earlier] = matches.slice(-5).reverse();
 
@@ -62,7 +88,7 @@ export default function Home({ data }) {
                     className={`latest-panel ${isDecided(latest) ? 'winner-panel team-colors' : ''}`}
                     style={isDecided(latest) ? getTeamStyle(latest.matchWinner) : undefined}
                 >
-                    <h2>{`Latest result, ${formatDate(latest.date)}`}</h2>
+                    <h2>{`${getStageLabel(latest) || 'Latest result'}, ${formatDate(latest.date)}`}</h2>
                     <p className="headline"><ResultLink match={latest} teams={teams} /></p>
                     <p>{`${latest.venue}, ${latest.city}. Player of the match: ${showValue(latest.playerOfMatch)}`}</p>
                 </section>
@@ -71,11 +97,27 @@ export default function Home({ data }) {
             <section>
                 <div className="section-heading">
                     <h2>Current teams by win percentage</h2>
-                    <span className="muted">Last five results, latest on the right</span>
+                    <div className="filters" role="group" aria-label="Period">
+                        {Object.entries(ranges).map(([value, { label }]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={ranking === value}
+                                onClick={() => history.replace(value === 'recent' ? '/' : `/?ranking=${value}`)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <div className="team-tiles">
-                    {currentTeams.map((team) => <TeamTile key={team.id} team={team} matches={matches} />)}
+                    {currentTeams.map((team) => (
+                        <TeamTile key={team.id} team={team} matches={matches} from={from} isChampion={team.name === champion} />
+                    ))}
                 </div>
+                <p className="note">
+                    {`Win percentage for ${ranking === 'all' ? 'all seasons' : `${ranges[ranking].label.toLowerCase()}`}. The boxes show the last five results, latest on the right.`}
+                </p>
             </section>
 
             <div className="columns">
@@ -85,7 +127,10 @@ export default function Home({ data }) {
                         {earlier.map((match) => (
                             <li key={match.id} className="earlier-result">
                                 <span className="muted">{formatDay(match.date)}</span>
-                                <span><ResultLink match={match} teams={teams} /></span>
+                                <span>
+                                    {getStageLabel(match) && <span className="stage-tag">{getStageLabel(match)}</span>}
+                                    <ResultLink match={match} teams={teams} />
+                                </span>
                             </li>
                         ))}
                     </ul>

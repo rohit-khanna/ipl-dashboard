@@ -4,7 +4,7 @@ import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import TeamNav from '../teamInfo/TeamNav';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
-    countResults, formatDate, formatDay, getCurrentTeams, getOpponent, getResult, getResultText, getSeasons, getTeamMatches, getYear, RESULT_LABELS,
+    countResults, formatDate, formatDay, getChampions, getCurrentTeams, getOpponent, getResult, getResultText, getSeasons, getStageLabel, getTeamMatches, getYear, RESULT_LABELS,
     showValue,
 } from '../../utils';
 import './MatchList.scss';
@@ -73,6 +73,9 @@ export default function MatchList({ data, team }) {
                         <span className="band-team">{name}</span>
                         {` Won ${counts.W} of ${seasonMatches.length}${against} in ${period}`}
                     </h1>
+                    {!isAllSeasons && getChampions(data.matches)[year] === name && (
+                        <p className="band-note">{`${year} champions`}</p>
+                    )}
                     {(previous || next) && (
                         <nav className="season-links" aria-label="Seasons">
                             {previous && <Link to={getPath({ year: previous })} className="text-link">{`Previous: ${previous}`}</Link>}
@@ -149,7 +152,10 @@ export default function MatchList({ data, team }) {
                                         <span>{getOpponent(match, name)}</span>
                                     </Link>
                                 </th>
-                                <td className="margin">{getResultText(match, name)}</td>
+                                <td className="margin">
+                                    {getResultText(match, name)}
+                                    {getStageLabel(match) && <span className="stage-tag">{getStageLabel(match)}</span>}
+                                </td>
                                 <td className="city">{match.city}</td>
                                 <td className="player">{showValue(match.playerOfMatch)}</td>
                             </tr>

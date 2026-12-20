@@ -6,12 +6,12 @@ const CSK = 'Chennai Super Kings';
 const MI = 'Mumbai Indians';
 
 const match = {
-    id: 1, city: 'Mumbai', date: '2024-04-14', playerOfMatch: 'A Player', venue: 'Wankhede Stadium', team1: CSK, team2: MI,
+    id: 1, city: 'Mumbai', date: '2024-04-14', stage: 'Final', playerOfMatch: 'A Player', venue: 'Wankhede Stadium', team1: CSK, team2: MI,
     tossWinner: MI, tossDecision: 'field', matchWinner: CSK, result: 'runs', resultMargin: '20', umpire1: 'NA', umpire2: 'NA',
 };
 const MATCHES = [
-    { ...match, id: 2, date: '2023-04-08' },
-    { ...match, id: 3, date: '2024-04-10', matchWinner: 'NA', result: 'no result', resultMargin: 'NA' },
+    { ...match, id: 2, date: '2023-04-08', stage: 'League' },
+    { ...match, id: 3, date: '2024-04-10', stage: 'League', matchWinner: 'NA', result: 'no result', resultMargin: 'NA' },
     match,
 ];
 const award = {
@@ -86,11 +86,22 @@ test('moves focus to the heading on a new page', async () => {
 
 test('links a result to all matches between the two teams', async () => {
     render(<App />);
-    userEvent.click((await screen.findAllByRole('link', { name: `${CSK} beat ${MI} by 20 runs` }))[0]);
+    userEvent.click((await screen.findAllByRole('link', { name: `${CSK} beat ${MI} by 20 runs to win the 2024 title` }))[0]);
     expect(window.location.hash).toBe('#/team/1/matches?year=all&opponent=2');
     expect(screen.getByRole('heading', { name: `${CSK} Won 2 of 3 against ${MI} in all seasons` })).toBeInTheDocument();
 
     userEvent.click(screen.getAllByRole('link', { name: MI }).pop());
     expect(screen.getByRole('heading', { name: MI })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/team/2');
+});
+
+test('shows the champions and ranks teams by the chosen period', async () => {
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Final, 14 Apr 2024' })).toBeInTheDocument();
+    expect(screen.getByText('Champions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 5 seasons' })).toHaveAttribute('aria-pressed', 'true');
+
+    userEvent.click(screen.getByRole('button', { name: '2024' }));
+    expect(window.location.hash).toBe('#/?ranking=season');
+    expect(screen.getByText('1 wins in 2')).toBeInTheDocument();
 });
