@@ -1,11 +1,11 @@
 # IPL Dashboard: static JSON version on GitHub Pages
 
-Status: step 1 done. Update the checkboxes and the progress log after each step.
+Status: all steps done. The site is live at https://rohit-khanna.github.io/ipl-dashboard/. Update the checkboxes and the progress log after each step.
 
 ## Goal
 
 Run the dashboard without a Java server. A Python script turns match data into JSON,
-and GitHub Pages hosts the React app. The Java backend stays as an option for local use.
+and GitHub Pages hosts the React app. The Java backend stays in the repo, but the app no longer uses it.
 
 ## Decisions
 
@@ -96,27 +96,24 @@ Step 4 will also upgrade lodash and axios, then rerun the audit to confirm the r
 ### 5. GitHub Pages
 - [x] Use `HashRouter` and set `homepage` to `.` so the build works under any path
 - [x] Add `.github/workflows/deploy.yml` to build and publish on push to `static`
-- [ ] You: Settings > Pages > Source: "GitHub Actions"
-- [ ] You: allow `static` in the `github-pages` environment, if asked
-- [ ] Push the branch (ask first)
-- Check: the live site loads, and refreshing a team page works
+- [x] Settings > Pages > Source: "GitHub Actions"
+- [x] Allow `static` in the `github-pages` environment (not needed)
+- [x] Push the branch
+- [x] Check: the live site loads, and refreshing a team page works
 
 ### 6. Documentation
-- [ ] README: refresh data, run locally, use the Java backend, deploy, credit Cricsheet
+- [x] README: refresh data, run locally, Java backend status, deploy, credit Cricsheet
 
 ## Open items
 
 Not done yet, or not verified:
 
-- [ ] `start.sh` (root): dev server compiles, but the page was not checked in a browser. Not committed.
 - [ ] Java backend: not run (Java not installed). CSV format only checked.
 - [ ] `App.test.js` is the default test and fails (it looks for "learn react"). Not run; ask before running tests.
 - [ ] 46 transitive npm advisories remain, all build tooling. Not checked one by one.
 - [ ] Java backend: Spring Boot 2.4.5 advisories accepted (option a). Keep the unmaintained note.
-- [ ] Cricsheet licence is ODC-By 1.0 (see REFERENCES.md). Credit is in the app footer. Add it to the README.
+- [x] Cricsheet licence is ODC-By 1.0 (see REFERENCES.md). Credit is in the app footer and the README.
 - [ ] Old CSV came from Kaggle (CC BY-NC-SA, non-commercial). The new data is from Cricsheet. Confirm this is fine for a public site.
-- [ ] Step 5 (GitHub Pages): code is ready. Needs the GitHub settings and a push (needs your go-ahead).
-- [ ] Step 6 (README): not started.
 
 ## Later (not in scope)
 
@@ -138,3 +135,6 @@ Not done yet, or not verified:
   pending step 4. Not committed.
 - 2026-12-20: Static JSON work committed. Scoreboard redesign built and checked in the browser.
   `yarn build` passes with no warnings.
+- 2026-12-20: Switched to a light design with team color bands. Checked all 15 teams at 1360, 800 and 390 px.
+- 2026-12-20: Step 5 done. Site deployed with GitHub Actions and checked live in the browser.
+- 2026-12-20: Step 6 done. README rewritten.
