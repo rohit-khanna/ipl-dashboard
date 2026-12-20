@@ -34,7 +34,7 @@ function App() {
         <Switch>
             <Route path="/team/:teamId" exact render={renderTeamPage(TeamInfo)} />
             <Route path="/team/:teamId/matches" exact render={renderTeamPage(MatchList)} />
-            <Route path="/medals" exact><MedalWall /></Route>
+            <Route path="/medals" exact><MedalWall teams={data.teams} /></Route>
             <Route path="*"><Home data={data} /></Route>
         </Switch>
     );

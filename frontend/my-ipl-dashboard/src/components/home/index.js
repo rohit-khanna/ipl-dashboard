@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
-import { ResultMark, TeamBadge, usePageTitle } from '../common';
+import { PlayerLink, ResultMark, TeamBadge, usePageTitle } from '../common';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
     countResults, formatDate, formatDay, getChampions, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult, getStageLabel, getTeamMatches,
-    getWinRate, getYear, showValue,
+    getWinRate, getYear,
 } from '../../utils';
 import './Home.scss';
 
@@ -90,7 +90,7 @@ export default function Home({ data }) {
                 >
                     <h2>{`${getStageLabel(latest) || 'Latest result'}, ${formatDate(latest.date)}`}</h2>
                     <p className="headline"><ResultLink match={latest} teams={teams} /></p>
-                    <p>{`${latest.venue}, ${latest.city}. Player of the match: ${showValue(latest.playerOfMatch)}`}</p>
+                    <p>{`${latest.venue}, ${latest.city}. Player of the match: `}<PlayerLink name={latest.playerOfMatch} /></p>
                 </section>
             </div>
 

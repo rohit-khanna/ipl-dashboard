@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
@@ -61,6 +61,7 @@ test('opens the medal wall and filters it by team', async () => {
     userEvent.selectOptions(screen.getByLabelText('Team'), MI);
 
     expect(screen.getByText('Bina Player (1)')).toBeInTheDocument();
+    expect(window.location.hash).toBe(`#/medals?team=${encodeURIComponent(MI).replace(/%20/g, '+')}`);
     expect(screen.queryByRole('button', { name: /Asha Player/ })).not.toBeInTheDocument();
 });
 
@@ -113,4 +114,16 @@ test('highlights a match when its season block is selected', async () => {
     userEvent.click(await screen.findByRole('button', { name: `14 Apr, ${MI}: Won by 20 runs` }));
     expect(window.location.hash).toBe('#/team/1/matches?year=2024');
     expect(document.querySelector('tr.selected')).toHaveTextContent('Won by 20 runs');
+});
+
+test('opens a player of the match on the medal wall', async () => {
+    window.location.hash = '#/team/1/matches?year=2024';
+    render(<App />);
+    userEvent.click((await screen.findAllByRole('link', { name: 'A Player' }))[0]);
+    expect(window.location.hash).toBe('#/medals?player=A%20Player');
+
+    window.location.hash = '#/medals?player=Bina+Player';
+    expect(await screen.findByRole('heading', { name: 'Every award in this view: Bina Player' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Find a player'), { target: { value: 'Asha Player' } });
+    expect(screen.getByRole('heading', { name: 'Every award in this view: Asha Player' })).toBeInTheDocument();
 });
