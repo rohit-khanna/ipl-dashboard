@@ -10,8 +10,48 @@
     padding-top: 12px;
   }
 
-  .text-link {
-    margin-left: 28px;
+  .nav-link {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--ink);
+    display: inline-flex;
+    font-size: 15px;
+    font-weight: 600;
+    gap: 8px;
+    margin-left: 24px;
+    min-height: 40px;
+    padding: 0 14px 0 10px;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--hover);
+    }
+
+    &.current {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+  }
+
+  .nav-medal {
+    flex: none;
+    height: 22px;
+    width: 22px;
+
+    .ribbon {
+      fill: #338ced;
+    }
+
+    .disc {
+      fill: var(--gold);
+    }
+
+    .ring {
+      fill: none;
+      stroke: #8a6d12;
+      stroke-width: 1.5;
+    }
   }
 
   .site-name {
@@ -19,7 +59,6 @@
     display: inline-flex;
     color: var(--gold);
     font: 700 26px/1 var(--display-font);
-    letter-spacing: 0.5px;
     min-height: 44px;
     text-decoration: none;
   }

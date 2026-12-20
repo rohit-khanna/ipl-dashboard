@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, NavLink, useHistory, useLocation } from 'react-router-dom';
 import { formatDate } from '../../utils';
 import './Header.scss';
 
@@ -34,7 +34,14 @@ export default function Header({ data }) {
         <header className="site-header">
             <div className="container">
                 <Link to="/" className="site-name">IPL Dashboard</Link>
-                <Link to="/medals" className="text-link">Medal wall</Link>
+                <NavLink to="/medals" className="nav-link" activeClassName="current">
+                    <svg className="nav-medal" viewBox="0 0 24 24" aria-hidden="true">
+                        <path className="ribbon" d="M6 1h5l3 8-4 2zM18 1h-5l-3 8 4 2z" />
+                        <circle className="disc" cx="12" cy="15.5" r="6.5" />
+                        <circle className="ring" cx="12" cy="15.5" r="3.5" />
+                    </svg>
+                    Medal wall
+                </NavLink>
                 {data && (
                     <span className="data-range">
                         {`${data.matches.length.toLocaleString('en')} matches, ${data.meta.years[0]} to ${formatDate(data.meta.latestDate)}`}

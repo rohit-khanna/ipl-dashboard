@@ -30,7 +30,7 @@ const getRanges = (latestYear) => ({
     season: { label: String(latestYear), from: latestYear },
 });
 
-function TeamTile({ team, matches, from, rank, championYear }) {
+function TeamTile({ team, matches, from, championYear }) {
     const { id, name } = team;
     const teamMatches = getTeamMatches(matches, name);
     const form = teamMatches.slice(-5);
@@ -44,7 +44,6 @@ function TeamTile({ team, matches, from, rank, championYear }) {
             <span className="tile-head">
                 <span className="tile-dot" aria-hidden="true" />
                 <span className="tile-name">{name}</span>
-                <span className="tile-rank">{`#${rank}`}</span>
             </span>
             <span className="rate">{`${rate}%`}</span>
             <span className="rate-bar" aria-hidden="true"><i style={{ width: `${rate}%` }} /></span>
@@ -114,13 +113,12 @@ export default function Home({ data }) {
                     </div>
                 </div>
                 <div className="team-tiles">
-                    {currentTeams.map((team, index) => (
+                    {currentTeams.map((team) => (
                         <TeamTile
                             key={team.id}
                             team={team}
                             matches={matches}
                             from={from}
-                            rank={index + 1}
                             championYear={team.name === champion ? meta.defaultYear : null}
                         />
                     ))}
