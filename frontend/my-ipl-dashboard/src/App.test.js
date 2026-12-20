@@ -100,7 +100,7 @@ test('links a result to all matches between the two teams', async () => {
 test('shows the champions and ranks teams by the chosen period', async () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Final, 14 Apr 2024' })).toBeInTheDocument();
-    expect(screen.getByText('Champions')).toBeInTheDocument();
+    expect(screen.getByText('2024 champions')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Last 5 seasons' })).toHaveAttribute('aria-pressed', 'true');
 
     userEvent.click(screen.getByRole('button', { name: '2024' }));

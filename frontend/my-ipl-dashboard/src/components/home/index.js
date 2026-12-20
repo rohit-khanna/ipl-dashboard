@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { PlayerLink, ResultMark, TeamBadge, usePageTitle } from '../common';
-import { getTeamCode, getTeamStyle } from '../../teams';
+import { getTeamStyle } from '../../teams';
 import {
     countResults, formatDate, formatDay, getChampions, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult, getStageLabel, getTeamMatches,
     getWinRate, getYear,
@@ -30,24 +30,27 @@ const getRanges = (latestYear) => ({
     season: { label: String(latestYear), from: latestYear },
 });
 
-function TeamTile({ team, matches, from, isChampion }) {
+function TeamTile({ team, matches, from, rank, championYear }) {
     const { id, name } = team;
     const teamMatches = getTeamMatches(matches, name);
     const form = teamMatches.slice(-5);
     const played = teamMatches.filter((match) => getYear(match) >= from);
     const totalMatches = played.length;
     const totalWins = countResults(played, name).W;
+    const rate = getWinRate(totalWins, totalMatches);
 
     return (
-        <Link to={`/team/${id}`} className="team-tile">
-            <span className="tile-name team-colors" style={getTeamStyle(name)}>{name}</span>
-            <span className="tile-rate">
-                <span className="rate">{`${getWinRate(totalWins, totalMatches)}%`}</span>
-                <span className="code">{getTeamCode(name)}</span>
+        <Link to={`/team/${id}`} className={`team-tile${championYear ? ' champion' : ''}`} style={getTeamStyle(name)}>
+            <span className="tile-head">
+                <span className="tile-dot" aria-hidden="true" />
+                <span className="tile-name">{name}</span>
+                <span className="tile-rank">{`#${rank}`}</span>
             </span>
-            <span className="muted">
+            <span className="rate">{`${rate}%`}</span>
+            <span className="rate-bar" aria-hidden="true"><i style={{ width: `${rate}%` }} /></span>
+            <span className="tile-wins muted">
                 {`${totalWins} wins in ${totalMatches}`}
-                {isChampion && <strong className="champion-tag">Champions</strong>}
+                {championYear && <strong className="tile-champion">{`${championYear} champions`}</strong>}
             </span>
             <span className="form">
                 {form.map((match) => <ResultMark key={match.id} result={getResult(match, name)} />)}
@@ -111,8 +114,15 @@ export default function Home({ data }) {
                     </div>
                 </div>
                 <div className="team-tiles">
-                    {currentTeams.map((team) => (
-                        <TeamTile key={team.id} team={team} matches={matches} from={from} isChampion={team.name === champion} />
+                    {currentTeams.map((team, index) => (
+                        <TeamTile
+                            key={team.id}
+                            team={team}
+                            matches={matches}
+                            from={from}
+                            rank={index + 1}
+                            championYear={team.name === champion ? meta.defaultYear : null}
+                        />
                     ))}
                 </div>
                 <p className="note">
