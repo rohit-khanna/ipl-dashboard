@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ResultMark, TeamBadge } from '../common';
+import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import SeasonChart from './SeasonChart';
 import TeamNav from './TeamNav';
 import { getTeamCode, getTeamStyle } from '../../teams';
@@ -87,11 +87,12 @@ function HeadToHead({ teamMatches, name, currentNames }) {
 export default function TeamInfo({ data, team }) {
     const { teams, matches, meta } = data;
     const { id, name, totalMatches, totalWins } = team;
+    usePageTitle(name);
     const teamMatches = getTeamMatches(matches, name);
     const currentNames = getCurrentTeams(matches, meta.defaultYear);
     const { L, N } = countResults(teamMatches, name);
     const [latest, ...earlier] = teamMatches.slice(-5).reverse();
-    const stats = { Won: totalWins, Lost: L, 'No result': N, 'Win %': getWinRate(totalWins, totalMatches) };
+    const stats = { Won: totalWins, Lost: L, 'No result': N, 'Win rate': `${getWinRate(totalWins, totalMatches)}%` };
 
     return (
         <main className="team-info">
@@ -122,7 +123,7 @@ export default function TeamInfo({ data, team }) {
                         <section>
                             <div className="section-heading">
                                 <h2>Before that</h2>
-                                <Link to={`/team/${id}/matches`} className="text-link">See all matches</Link>
+                                <Link to={`/team/${id}/matches?year=all`} className="text-link">See all matches</Link>
                             </div>
                             <ul className="plain-list">
                                 {earlier.map((match) => (

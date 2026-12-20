@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import { RESULT_LABELS } from '../../utils';
 import './common.scss';
+
+export function usePageTitle(title) {
+    useEffect(() => { document.title = title ? `${title} | IPL Dashboard` : 'IPL Dashboard'; }, [title]);
+}
 
 export function TeamBadge({ name }) {
     return (
