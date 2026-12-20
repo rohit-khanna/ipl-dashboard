@@ -30,13 +30,17 @@
     select,
     input,
     button {
-      background: var(--card);
+      background-color: var(--card);
       border: 1px solid var(--outline);
       border-radius: 8px;
       color: var(--ink);
       font: 600 16px/1 var(--body-font);
       min-height: 44px;
       padding: 0 12px;
+    }
+
+    select {
+      padding: 0 40px 0 14px;
     }
 
     button {
@@ -47,7 +51,7 @@
   .medal-stats {
     display: grid;
     gap: 20px 32px;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     margin: 0;
 
     dt {
@@ -56,8 +60,23 @@
     }
 
     dd {
-      font: 600 26px/1.15 var(--display-font);
-      margin: 2px 0 0;
+      margin: 0;
+    }
+
+    .stat {
+      font: 600 40px/1.1 var(--display-font);
+      margin-top: 4px;
+
+      small {
+        color: var(--muted);
+        font: 400 14px/1 var(--body-font);
+      }
+    }
+
+    .stat-note {
+      color: var(--ink);
+      font-size: 14px;
+      margin-top: 2px;
     }
   }
 
