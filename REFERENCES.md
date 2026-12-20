@@ -55,7 +55,6 @@ Former teams: no official source was found. These are logo colors from brandpale
 
 - Mockups: [IPL dashboard UX mockups](https://claude.ai/artifact/Swjwo8pysqH4NG3ZXneVQB) (private to the owner)
 - Fonts, from Google Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) (Blue tables mockups), [Barlow](https://fonts.google.com/specimen/Barlow) and [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) (app and Scoreboard mockups)
-- Images in `frontend/my-ipl-dashboard/src/resources/`: no longer used by the app. The logos came from [kreditings.com](https://kreditings.com/ipl-logo-png/). Other sources were not recorded, and usage rights were not checked.
 
 ## Code and security
 

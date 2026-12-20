@@ -90,8 +90,8 @@ Step 4 will also upgrade lodash and axios, then rerun the audit to confirm the r
 - [x] Read JSON only. The app no longer uses the Java API or `REACT_APP_API_URL`
 - [x] Show the Cricsheet credit in the footer
 - [x] Check in the browser: all 15 teams at 1360, 800 and 390 px, links, filters, unknown team
-- [ ] Remove packages the app no longer uses: axios, bootstrap, react-bootstrap, lodash, redux, react-redux
-- [ ] Remove the old images in `src/resources/`
+- [x] Remove packages the app no longer uses: axios, bootstrap, react-bootstrap, lodash, redux, react-redux
+- [x] Remove the old images in `src/resources/`
 
 ### 5. GitHub Pages
 - [ ] Use `HashRouter` and set the `homepage` path for the repo
