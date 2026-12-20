@@ -97,6 +97,18 @@ a {
   min-height: 44px;
 }
 
+.quiet-link,
+.row-link {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .section-heading {
   align-items: center;
   display: flex;
@@ -176,6 +188,21 @@ a {
 
 .head-to-head {
   margin-top: 14px;
+}
+
+// The link in the first cell covers the whole row.
+.head-to-head tbody tr {
+  position: relative;
+
+  &:hover {
+    background: var(--hover);
+  }
+
+  a::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
 }
 
 .team-cell {

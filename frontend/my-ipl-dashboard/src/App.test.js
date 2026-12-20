@@ -83,3 +83,14 @@ test('moves focus to the heading on a new page', async () => {
     expect(await screen.findByText('Asha Player (2)')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'The IPL medal wall' })).toHaveFocus();
 });
+
+test('links a result to all matches between the two teams', async () => {
+    render(<App />);
+    userEvent.click((await screen.findAllByRole('link', { name: `${CSK} beat ${MI} by 20 runs` }))[0]);
+    expect(window.location.hash).toBe('#/team/1/matches?year=all&opponent=2');
+    expect(screen.getByRole('heading', { name: `${CSK} Won 2 of 3 against ${MI} in all seasons` })).toBeInTheDocument();
+
+    userEvent.click(screen.getAllByRole('link', { name: MI }).pop());
+    expect(screen.getByRole('heading', { name: MI })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/team/2');
+});

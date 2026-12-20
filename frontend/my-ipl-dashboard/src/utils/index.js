@@ -13,6 +13,12 @@ export const getTeamMatches = (matches, name) =>
 
 export const getOpponent = ({ team1, team2 }, name) => (team1 === name ? team2 : team1);
 
+// Address of the list with every match between two teams.
+export const getMatchupPath = (teams, name, opponent) => {
+    const getId = (teamName) => teams.find((team) => team.name === teamName).id;
+    return `/team/${getId(name)}/matches?year=all&opponent=${getId(opponent)}`;
+};
+
 export const getResult = ({ matchWinner }, name) => {
     if (matchWinner === 'NA') {
         return 'N';

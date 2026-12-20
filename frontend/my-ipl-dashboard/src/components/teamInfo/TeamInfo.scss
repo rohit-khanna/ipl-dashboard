@@ -156,6 +156,11 @@
     display: flex;
     gap: 14px;
     padding: 10px 0;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--hover);
+    }
 
     > span:nth-child(3) {
       flex: 1;

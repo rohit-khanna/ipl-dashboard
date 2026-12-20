@@ -44,6 +44,7 @@ export default function MatchList({ data, team }) {
     const versus = opponent ? ` v ${getTeamCode(opponent.name)}` : '';
     usePageTitle(`${getTeamCode(name)}${versus} ${period}`);
 
+    const getTeamPath = (teamName) => `/team/${data.teams.find((other) => other.name === teamName).id}`;
     const getPath = (view) => {
         const query = new URLSearchParams({ year, ...(opponent && { opponent: opponent.id }), ...view });
         return `/team/${id}/matches?${query}`;
@@ -143,10 +144,10 @@ export default function MatchList({ data, team }) {
                                 <td className="date muted">{isAllSeasons ? formatDate(match.date) : formatDay(match.date)}</td>
                                 <td className="result"><ResultMark result={getResult(match, name)} /></td>
                                 <th scope="row" className="opponent">
-                                    <span className="team-cell">
+                                    <Link to={getTeamPath(getOpponent(match, name))} className="team-cell quiet-link">
                                         <TeamBadge name={getOpponent(match, name)} />
                                         <span>{getOpponent(match, name)}</span>
-                                    </span>
+                                    </Link>
                                 </th>
                                 <td className="margin">{getResultText(match, name)}</td>
                                 <td className="city">{match.city}</td>
