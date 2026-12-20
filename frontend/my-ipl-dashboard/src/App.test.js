@@ -9,6 +9,11 @@ const match = {
     id: 1, city: 'Mumbai', date: '2024-04-14', playerOfMatch: 'A Player', venue: 'Wankhede Stadium', team1: CSK, team2: MI,
     tossWinner: MI, tossDecision: 'field', matchWinner: CSK, result: 'runs', resultMargin: '20', umpire1: 'NA', umpire2: 'NA',
 };
+const MATCHES = [
+    { ...match, id: 2, date: '2023-04-08' },
+    { ...match, id: 3, date: '2024-04-10', matchWinner: 'NA', result: 'no result', resultMargin: 'NA' },
+    match,
+];
 const award = {
     player: 'Asha Player', season: 2023, date: '2023-04-08', stage: 'League', team: CSK, opponent: MI,
     venue: 'Wankhede Stadium', did: '50 off 30', result: 'Won',
@@ -19,8 +24,8 @@ const FILES = {
         { id: 1, name: CSK, totalMatches: 1, totalWins: 1 },
         { id: 2, name: MI, totalMatches: 1, totalWins: 0 },
     ],
-    matches: [match],
-    meta: { years: [2024], defaultYear: 2024, latestDate: '2024-04-14' },
+    matches: MATCHES,
+    meta: { years: [2023, 2024], defaultYear: 2024, latestDate: '2024-04-14' },
     awards: [
         award,
         { ...award, season: 2024, date: '2024-04-14', stage: 'Final', did: '4/28' },
@@ -34,6 +39,7 @@ const FILES = {
 };
 
 beforeEach(() => {
+    window.location.hash = '#/';
     window.scrollTo = jest.fn();
     global.fetch = jest.fn(async (url) => ({
         ok: true,
@@ -43,16 +49,37 @@ beforeEach(() => {
 
 test('opens the medal wall and filters it by team', async () => {
     render(<App />);
-    expect(await screen.findByText(/1 matches, 2024/)).toBeInTheDocument();
+    expect(await screen.findByText(/3 matches, 2023/)).toBeInTheDocument();
 
     userEvent.click(screen.getByRole('link', { name: 'Medal wall' }));
 
     expect(await screen.findByRole('heading', { name: 'The IPL medal wall' })).toBeInTheDocument();
-    expect(screen.getByText('Asha Player (2)')).toBeInTheDocument();
+    expect(await screen.findByText('Asha Player (2)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bina Player, 1 award' })).toBeInTheDocument();
 
     userEvent.selectOptions(screen.getByLabelText('Team'), MI);
 
     expect(screen.getByText('Bina Player (1)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Asha Player/ })).not.toBeInTheDocument();
+});
+
+test('keeps the match list filters in the address', async () => {
+    window.location.hash = `#/team/1/matches?year=2024`;
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: `${CSK} Won 1 of 2 in 2024` })).toBeInTheDocument();
+    expect(document.title).toBe('CSK 2024 | IPL Dashboard');
+
+    userEvent.click(screen.getByRole('button', { name: 'No result 1' }));
+    expect(window.location.hash).toBe('#/team/1/matches?year=2024&result=N');
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+
+    userEvent.selectOptions(screen.getByLabelText('Season'), 'all');
+    expect(screen.getByRole('heading', { name: `${CSK} Won 2 of 3 in all seasons` })).toBeInTheDocument();
+});
+
+test('moves focus to the heading on a new page', async () => {
+    render(<App />);
+    userEvent.click(await screen.findByRole('link', { name: 'Medal wall' }));
+    expect(await screen.findByText('Asha Player (2)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The IPL medal wall' })).toHaveFocus();
 });

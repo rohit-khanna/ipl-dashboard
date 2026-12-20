@@ -1,63 +1,115 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
-import { ResultMark, TeamBadge } from '../common';
-import { getTeamStyle } from '../../teams';
+import { ResultMark, TeamBadge, usePageTitle } from '../common';
+import TeamNav from '../teamInfo/TeamNav';
+import { getTeamCode, getTeamStyle } from '../../teams';
 import {
-    countResults, formatDay, getOpponent, getResult, getResultText, getSeasons, getTeamMatches, getYear, showValue,
+    countResults, formatDate, formatDay, getCurrentTeams, getOpponent, getResult, getResultText, getSeasons, getTeamMatches, getYear, RESULT_LABELS,
+    showValue,
 } from '../../utils';
 import './MatchList.scss';
 
 export default function MatchList({ data, team }) {
     const { id, name } = team;
-    const { search } = useLocation();
     const history = useHistory();
-    const [filter, setFilter] = useState('all');
+    const params = new URLSearchParams(useLocation().search);
 
-    const teamMatches = getTeamMatches(data.matches, name);
-    const seasons = getSeasons(teamMatches).reverse();
-    const requestedYear = Number(new URLSearchParams(search).get('year'));
-    const year = seasons.includes(requestedYear) ? requestedYear : seasons[0];
+    const allMatches = getTeamMatches(data.matches, name);
+    const opponents = data.teams.filter((other) => other.id !== id && getTeamMatches(allMatches, other.name).length);
+    const opponent = opponents.find((other) => String(other.id) === params.get('opponent'));
+    const teamMatches = opponent ? getTeamMatches(allMatches, opponent.name) : allMatches;
 
-    const seasonMatches = teamMatches.filter((match) => getYear(match) === year);
+    const seasons = getSeasons(teamMatches);
+    const requestedYear = Number(params.get('year'));
+    const isAllSeasons = params.get('year') === 'all';
+    const latestSeason = seasons[seasons.length - 1];
+    const season = seasons.includes(requestedYear) ? requestedYear : latestSeason;
+    const year = isAllSeasons ? 'all' : season;
+    const previous = !isAllSeasons && seasons[seasons.indexOf(year) - 1];
+    const next = !isAllSeasons && seasons[seasons.indexOf(year) + 1];
+
+    const seasonMatches = teamMatches.filter((match) => isAllSeasons || getYear(match) === year);
     const counts = countResults(seasonMatches, name);
+    const filter = counts[params.get('result')] ? params.get('result') : 'all';
     const filters = { all: `All ${seasonMatches.length}`, W: `Won ${counts.W}`, L: `Lost ${counts.L}` };
+    if (counts.N) {
+        filters.N = `${RESULT_LABELS.N} ${counts.N}`;
+    }
     const rows = seasonMatches
         .filter((match) => filter === 'all' || getResult(match, name) === filter)
         .reverse();
 
-    const changeYear = (event) => {
-        setFilter('all');
-        history.push(`/team/${id}/matches?year=${event.target.value}`);
+    const period = isAllSeasons ? 'all seasons' : year;
+    const against = opponent ? ` against ${opponent.name}` : '';
+    const versus = opponent ? ` v ${getTeamCode(opponent.name)}` : '';
+    usePageTitle(`${getTeamCode(name)}${versus} ${period}`);
+
+    const getPath = (view) => {
+        const query = new URLSearchParams({ year, ...(opponent && { opponent: opponent.id }), ...view });
+        return `/team/${id}/matches?${query}`;
     };
+    const changeOpponent = ({ target }) =>
+        history.push(target.value
+            ? getPath({ year: 'all', opponent: target.value })
+            : `/team/${id}/matches?year=${year}`);
+    const changeFilter = (result) => history.replace(getPath(result === 'all' ? {} : { result }));
 
     return (
         <main className="match-list">
+            <div className="container">
+                <TeamNav
+                    teams={data.teams}
+                    currentNames={getCurrentTeams(data.matches, data.meta.defaultYear)}
+                    selectedId={id}
+                    query={`year=${year}`}
+                />
+            </div>
+
             <section className="team-band team-colors" style={getTeamStyle(name)}>
                 <div className="container">
                     <Link to={`/team/${id}`} className="text-link">{`Back to ${name}`}</Link>
-                    <h1>{`Won ${counts.W} of ${seasonMatches.length} in ${year}`}</h1>
+                    <h1 aria-live="polite">
+                        <span className="band-team">{name}</span>
+                        {` Won ${counts.W} of ${seasonMatches.length}${against} in ${period}`}
+                    </h1>
+                    {(previous || next) && (
+                        <nav className="season-links" aria-label="Seasons">
+                            {previous && <Link to={getPath({ year: previous })} className="text-link">{`Previous: ${previous}`}</Link>}
+                            {next && <Link to={getPath({ year: next })} className="text-link">{`Next: ${next}`}</Link>}
+                        </nav>
+                    )}
                 </div>
             </section>
 
             <div className="container page">
-                <div>
-                    <div className="season-strip team-blocks" style={getTeamStyle(name)} aria-hidden="true">
-                        {seasonMatches.map((match) => (
-                            <span
-                                key={match.id}
-                                className={`result-${getResult(match, name)}`}
-                                title={`${formatDay(match.date)}, ${getOpponent(match, name)}: ${getResultText(match, name)}`}
-                            />
-                        ))}
+                {!isAllSeasons && !opponent && (
+                    <div>
+                        <div className="season-strip team-blocks" style={getTeamStyle(name)} aria-hidden="true">
+                            {seasonMatches.map((match) => (
+                                <span
+                                    key={match.id}
+                                    className={`result-${getResult(match, name)}`}
+                                    title={`${formatDay(match.date)}, ${getOpponent(match, name)}: ${getResultText(match, name)}`}
+                                />
+                            ))}
+                        </div>
+                        <p className="note">The season in order, first match on the left. Filled blocks are wins.</p>
                     </div>
-                    <p className="note">The season in order, first match on the left. Filled blocks are wins.</p>
-                </div>
+                )}
 
                 <div className="controls">
                     <label>
                         <span className="muted">Season</span>
-                        <select value={year} onChange={changeYear}>
-                            {seasons.map((season) => <option key={season} value={season}>{season}</option>)}
+                        <select value={year} onChange={({ target }) => history.push(getPath({ year: target.value }))}>
+                            <option value="all">All seasons</option>
+                            {[...seasons].reverse().map((option) => <option key={option} value={option}>{option}</option>)}
+                        </select>
+                    </label>
+                    <label>
+                        <span className="muted">Opponent</span>
+                        <select value={opponent ? opponent.id : ''} onChange={changeOpponent}>
+                            <option value="">All teams</option>
+                            {opponents.map((other) => <option key={other.id} value={other.id}>{other.name}</option>)}
                         </select>
                     </label>
                     <div className="filters" role="group" aria-label="Result">
@@ -66,7 +118,7 @@ export default function MatchList({ data, team }) {
                                 key={value}
                                 type="button"
                                 aria-pressed={filter === value}
-                                onClick={() => setFilter(value)}
+                                onClick={() => changeFilter(value)}
                             >
                                 {label}
                             </button>
@@ -88,7 +140,7 @@ export default function MatchList({ data, team }) {
                     <tbody>
                         {rows.map((match) => (
                             <tr key={match.id}>
-                                <td className="date muted">{formatDay(match.date)}</td>
+                                <td className="date muted">{isAllSeasons ? formatDate(match.date) : formatDay(match.date)}</td>
                                 <td className="result"><ResultMark result={getResult(match, name)} /></td>
                                 <th scope="row" className="opponent">
                                     <span className="team-cell">
@@ -101,7 +153,6 @@ export default function MatchList({ data, team }) {
                                 <td className="player">{showValue(match.playerOfMatch)}</td>
                             </tr>
                         ))}
-                        {!rows.length && <tr><td colSpan="6">No matches to show</td></tr>}
                     </tbody>
                 </table>
             </div>

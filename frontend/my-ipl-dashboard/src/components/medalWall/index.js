@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { fetchMedalData } from '../../services';
+import { usePageTitle } from '../common';
 import { formatDate } from '../../utils';
 import RateChart from './RateChart';
 import { getBoard, getHeadline, getPerAward, getSeasonCounts } from './stats';
 import './MedalWall.scss';
+
+// Kept between visits, so the Back button can restore the scroll position.
+let savedData = null;
 
 const ALL = { season: 0, team: '', top: 20 };
 const PEAK_PLAYERS = 12;
@@ -232,14 +236,23 @@ function MedalCharts({ data, seasons, view, board, player, onSelect }) {
 }
 
 export default function MedalWall() {
-    const [data, setData] = useState(null);
+    usePageTitle('Medal wall');
+    const [data, setData] = useState(savedData);
     const [hasError, setHasError] = useState(false);
     const [view, setView] = useState(ALL);
     const [player, setPlayer] = useState('');
 
     useEffect(() => {
+        if (savedData) {
+            return undefined;
+        }
         let isOpen = true;
-        fetchMedalData().then((result) => isOpen && setData(result)).catch((error) => {
+        fetchMedalData().then((result) => {
+            savedData = result;
+            if (isOpen) {
+                setData(result);
+            }
+        }).catch((error) => {
             console.error(error);
             if (isOpen) {
                 setHasError(true);
@@ -250,7 +263,9 @@ export default function MedalWall() {
 
     if (!data) {
         return (
-            <main className="container page">
+            <main className="container page medal-wall">
+                {/* Same structure as the loaded page, so the heading keeps its focus. */}
+                <div><h1>The IPL medal wall</h1></div>
                 <p className="message">{hasError ? 'Could not load the awards. Please reload the page.' : 'Loading awards...'}</p>
             </main>
         );

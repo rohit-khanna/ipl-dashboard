@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ResultMark, TeamBadge } from '../common';
+import { ResultMark, TeamBadge, usePageTitle } from '../common';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
     formatDate, formatDay, getCurrentTeams, getMargin, getOpponent, getResult, getTeamMatches, getWinRate, showValue,
@@ -29,7 +29,7 @@ function TeamTile({ team, matches }) {
         <Link to={`/team/${id}`} className="team-tile">
             <span className="tile-name team-colors" style={getTeamStyle(name)}>{name}</span>
             <span className="tile-rate">
-                <span className="rate">{getWinRate(totalWins, totalMatches)}</span>
+                <span className="rate">{`${getWinRate(totalWins, totalMatches)}%`}</span>
                 <span className="code">{getTeamCode(name)}</span>
             </span>
             <span className="muted">{`${totalWins} wins in ${totalMatches}`}</span>
@@ -41,6 +41,7 @@ function TeamTile({ team, matches }) {
 }
 
 export default function Home({ data }) {
+    usePageTitle();
     const { teams, matches, meta } = data;
     const currentNames = getCurrentTeams(matches, meta.defaultYear);
     const currentTeams = teams

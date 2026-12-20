@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { getTeamCode, getTeamStyle } from '../../teams';
 
-export default function TeamNav({ teams, currentNames, selectedId }) {
+export default function TeamNav({ teams, currentNames, selectedId, query }) {
     const navRef = useRef();
 
     // On a phone the row scrolls, so bring the selected team into view.
@@ -19,7 +19,7 @@ export default function TeamNav({ teams, currentNames, selectedId }) {
             {orderedTeams.map((team) => (
                 <Link
                     key={team.id}
-                    to={`/team/${team.id}`}
+                    to={query ? `/team/${team.id}/matches?${query}` : `/team/${team.id}`}
                     className={isFormer(team) ? 'former' : ''}
                     style={getTeamStyle(team.name)}
                     aria-label={team.name}
