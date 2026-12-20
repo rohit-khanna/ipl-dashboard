@@ -19,6 +19,13 @@ const SHAPES = {
     Final: <path d="M10 0 12.7 6.6 19.8 7 14.3 11.5 16.1 18.4 10 14.6 3.9 18.4 5.7 11.5 0.2 7 7.3 6.6Z" />,
 };
 
+// The top rows, plus the selected player at the end when they are not among them.
+const withSelected = (board, count, player) => {
+    const rows = board.slice(0, count);
+    const extra = rows.some((row) => row.player === player) ? null : board.find((row) => row.player === player);
+    return extra ? [...rows, extra] : rows;
+};
+
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 function Medal({ stage, title }) {
@@ -182,13 +189,26 @@ function MedalCharts({ data, teams, seasons, view, board, player, onSelect }) {
     return (
         <>
             <dl className="medal-stats">
-                <div><dt>Most awards</dt><dd>{`${headline.leaders.names} (${headline.leaders.top})`}</dd></div>
-                <div><dt>Awards in this view</dt><dd>{headline.total.toLocaleString('en')}</dd></div>
-                <div><dt>Different winners</dt><dd>{board.length}</dd></div>
-                <div><dt>Most won in finals and playoffs</dt><dd>{headline.bigStage}</dd></div>
                 <div>
-                    <dt>{`Wins it most often, minimum ${headline.minMatches} matches`}</dt>
-                    <dd>{headline.best}</dd>
+                    <dt>Most awards</dt>
+                    <dd className="stat">{headline.leaders.top}</dd>
+                    <dd className="stat-note">{headline.leaders.names}</dd>
+                </div>
+                <div><dt>Awards in this view</dt><dd className="stat">{headline.total.toLocaleString('en')}</dd></div>
+                <div><dt>Different winners</dt><dd className="stat">{board.length}</dd></div>
+                <div>
+                    <dt>Most in finals and playoffs</dt>
+                    <dd className="stat">{headline.bigStage.top}</dd>
+                    {headline.bigStage.top > 0 && <dd className="stat-note">{headline.bigStage.names}</dd>}
+                </div>
+                <div>
+                    <dt>Best rate</dt>
+                    {headline.best ? (
+                        <>
+                            <dd className="stat">{getPerAward(headline.best)}<small> matches per award</small></dd>
+                            <dd className="stat-note">{`${headline.best.player}, ${headline.minMatches}+ matches`}</dd>
+                        </>
+                    ) : <dd className="stat-note">{`No one with ${headline.minMatches} matches yet`}</dd>}
                 </div>
             </dl>
 
@@ -201,7 +221,7 @@ function MedalCharts({ data, teams, seasons, view, board, player, onSelect }) {
                         ))}
                     </span>
                 </div>
-                <Wall board={board.slice(0, view.top)} selected={player} onSelect={onSelect} />
+                <Wall board={withSelected(board, view.top, player)} selected={player} onSelect={onSelect} />
                 <p className="note">Medals run from the first award to the latest. Select a player to see their awards below and highlight them in every chart.</p>
             </section>
 
@@ -213,7 +233,7 @@ function MedalCharts({ data, teams, seasons, view, board, player, onSelect }) {
             <section>
                 <div className="section-heading"><h2>When each player peaked</h2></div>
                 <Peaks
-                    board={board.slice(0, PEAK_PLAYERS)}
+                    board={withSelected(board, PEAK_PLAYERS, player)}
                     awards={data.awards}
                     team={view.team}
                     seasons={seasons}

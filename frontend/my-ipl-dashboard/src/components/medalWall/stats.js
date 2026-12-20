@@ -8,11 +8,21 @@ const getMinMatches = ({ season, team }) => {
     return team ? 25 : 50;
 };
 
-// All players who share the top value.
+// Keep a lowercase prefix with the surname, as in "du Plessis".
+const getSurname = (name) => {
+    const words = name.split(' ');
+    const start = words.findIndex((word, i) => i > 0 && word === word.toLowerCase());
+    return words.slice(start > 0 && start < words.length - 1 ? start : -1).join(' ');
+};
+
+// All players who share the top value. Three names use surnames only, so they fit on one line.
 const getLeaders = (board, getValue) => {
     const top = Math.max(...board.map(getValue));
     const names = board.filter((row) => getValue(row) === top).map(({ player }) => player);
-    return { top, names: names.length > 3 ? `${names.length} players level` : names.join(', ') };
+    if (names.length > 3) {
+        return { top, names: `${names.length} players level` };
+    }
+    return { top, names: (names.length === 3 ? names.map(getSurname) : names).join(', ') };
 };
 
 export const getPerAward = ({ matches, awards }) => (matches / awards).toFixed(1);
@@ -50,8 +60,8 @@ export const getHeadline = (board, { appearances }, view) => {
         leaders,
         total,
         minMatches,
-        bigStage: bigStage.top ? `${bigStage.names} (${bigStage.top})` : 'None',
-        best: best ? `${best.player}, 1 in ${getPerAward(best)}` : 'None',
+        bigStage,
+        best,
         averageRate: total / played,
     };
 };

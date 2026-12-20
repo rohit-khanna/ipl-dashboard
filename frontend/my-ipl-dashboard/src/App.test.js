@@ -55,12 +55,12 @@ test('opens the medal wall and filters it by team', async () => {
     userEvent.click(screen.getByRole('link', { name: 'Medal wall' }));
 
     expect(await screen.findByRole('heading', { name: 'The IPL medal wall' })).toBeInTheDocument();
-    expect(await screen.findByText('Asha Player (2)')).toBeInTheDocument();
+    expect((await screen.findAllByText('Asha Player', { selector: '.stat-note' }))[0]).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bina Player, 1 award' })).toBeInTheDocument();
 
     userEvent.selectOptions(screen.getByLabelText('Team'), MI);
 
-    expect(screen.getByText('Bina Player (1)')).toBeInTheDocument();
+    expect(screen.getByText('Bina Player', { selector: '.stat-note' })).toBeInTheDocument();
     expect(window.location.hash).toBe(`#/medals?team=${encodeURIComponent(MI).replace(/%20/g, '+')}`);
     expect(screen.queryByRole('button', { name: /Asha Player/ })).not.toBeInTheDocument();
 });
@@ -82,7 +82,7 @@ test('keeps the match list filters in the address', async () => {
 test('moves focus to the heading on a new page', async () => {
     render(<App />);
     userEvent.click(await screen.findByRole('link', { name: 'Medal wall' }));
-    expect(await screen.findByText('Asha Player (2)')).toBeInTheDocument();
+    expect((await screen.findAllByText('Asha Player', { selector: '.stat-note' }))[0]).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'The IPL medal wall' })).toHaveFocus();
 });
 
