@@ -53,4 +53,14 @@ export const getCurrentTeams = (matches, latestYear) => {
     return names;
 };
 
+// Winner of each season's final, by year.
+export const getChampions = (matches) => {
+    const champions = {};
+    matches.filter(({ stage }) => stage === 'Final').forEach((match) => { champions[getYear(match)] = match.matchWinner; });
+    return champions;
+};
+
+// "Final" or "Playoff", or nothing for a league match.
+export const getStageLabel = ({ stage }) => (stage === 'League' ? '' : stage);
+
 export const getSeasons = (teamMatches) => [...new Set(teamMatches.map(getYear))];

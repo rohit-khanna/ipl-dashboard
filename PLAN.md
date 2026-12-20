@@ -112,7 +112,7 @@ From the UX review of 2026-12-20. One commit for each phase.
 - [x] 2. Match list and page basics: filters in the URL, "No result", "All seasons", team in the heading,
       previous/next season, page titles, focus and scroll on page changes
 - [x] 3. Links: head-to-head rows and results open the matches between two teams, opponents open the team page
-- [ ] 4. Champions and ranking: champions on home, finals and playoffs labelled, title years marked,
+- [x] 4. Champions and ranking: champions on home, finals and playoffs labelled, title years marked,
       "All time / Last 5 seasons / 2026" switch (default: last 5 seasons)
 - [ ] 5. Mobile: wider season bars, tappable season strip, player of the match and opponent names on phones
 - [ ] 6. Medal wall: selected player's awards under the wall, player search, filters in the URL, same player

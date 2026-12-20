@@ -5,8 +5,9 @@ import SeasonChart from './SeasonChart';
 import TeamNav from './TeamNav';
 import { getTeamCode, getTeamStyle } from '../../teams';
 import {
-    countResults, formatDate, formatDay, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult,
-    getResultText, getTeamMatches, getWinRate, showValue,
+    countResults, formatDate, formatDay, getChampions, getCurrentTeams, getMargin, getMatchupPath, getOpponent, getResult,
+    getResultText, getStageLabel, getTeamMatches, getWinRate,
+    showValue,
 } from '../../utils';
 import './TeamInfo.scss';
 
@@ -29,7 +30,7 @@ function LatestMatch({ match, name, teams }) {
 
     return (
         <section className="latest-panel">
-            <p>{`Latest match, ${formatDate(match.date)}`}</p>
+            <p>{`${getStageLabel(match) || 'Latest match'}, ${formatDate(match.date)}`}</p>
             <h2>
                 <Link to={getMatchupPath(teams, name, getOpponent(match, name))} className="quiet-link">
                     {getHeadline(match, name)}
@@ -122,7 +123,7 @@ export default function TeamInfo({ data, team }) {
             </section>
 
             <div className="container page">
-                <SeasonChart teamId={id} name={name} teamMatches={teamMatches} />
+                <SeasonChart teamId={id} name={name} teamMatches={teamMatches} champions={getChampions(matches)} />
 
                 <div className="columns">
                     <div className="recent">
@@ -143,7 +144,9 @@ export default function TeamInfo({ data, team }) {
                                             <TeamBadge name={getOpponent(match, name)} />
                                             <span>
                                                 <strong className="row-link">{getOpponent(match, name)}</strong>
-                                                <span className="muted">{getResultText(match, name)}</span>
+                                                <span className="muted">
+                                                    {[getResultText(match, name), getStageLabel(match)].filter(Boolean).join(', ')}
+                                                </span>
                                             </span>
                                             <span className="muted when">
                                                 <span>{formatDay(match.date)}</span>
